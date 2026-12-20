@@ -1,0 +1,785 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,graphicx,placeins,xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={2D Flocks and Spins Beat Mermin-Wagner (1966) Only Above an Exact Dissipation Floor},
+  pdfauthor={Dave Goel}
+}
+\raggedbottom
+\graphicspath{{figures/}{./}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\BZ}{\mathrm{BZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\DeclareMathOperator{\arsinh}{arsinh}
+\DeclareMathOperator{\divg}{div}
+
+\title[Nonequilibrium Mermin--Wagner Dissipation Floor]{2D Flocks and Spins Beat Mermin--Wagner (1966) Only Above an Exact Dissipation Floor}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82C22; Secondary 82C31, 82B20, 60J60}
+\keywords{nonequilibrium Mermin--Wagner theorem, entropy production, continuous symmetry breaking, active flocking, nonreciprocal spin systems, Fokker--Planck equation}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25465773}{First version: December 20, 2026}.\footnotemark[1]\quad This version: December 20, 2026.
+\end{center}
+\vspace{0.4\baselineskip}
+\begin{abstract}
+The Hohenberg--Mermin--Wagner (HMW) theorem forbids spontaneous breaking of continuous symmetries in one- and two-dimensional short-range systems at thermal equilibrium, yet active flocks, nonreciprocal spin mixtures, and driven-dissipative systems exhibit apparent long-range orientational or phase order in two dimensions. Because equilibrium proofs rely on the Boltzmann--Gibbs measure, no exact nonperturbative theorem has previously established the minimum thermodynamic dissipation required to sustain low-dimensional continuous long-range order. Here we prove a model-independent nonequilibrium Mermin--Wagner theorem directly from the stationary Fokker--Planck equation for finite-dimensional short-range and power-law stochastic $O(n)$ ($n \ge 2$) lattice spin systems and off-lattice active aligning particle fluids, without assuming detailed balance, reciprocity, or linear response. Combining the exact score--drift--current identity with Fourier Cram\'er--Rao susceptibility bounds, an exact $O(n)$ Killing-field current-norm identity, and an elementary pointwise quadratic water-filling inequality, we establish five main results. First, for any fixed-$M$-layer two-dimensional short-range $O(n)$ lattice sustaining spontaneous magnetization $m \in (0,1)$ under isotropic white noise $D$ and uniform quadratic force stiffness $C_F$, the mean-subtracted orientational entropy production rate per spin $\sigma_{\mathrm{fluct}}$ satisfies the exact closed-form exponential lower bound $\sigma_{\mathrm{fluct}} \ge [(n-1)C_F\Lambda^4/(2\pi M)]\,[\exp(8\pi M C_F(1-m^2)/((n-1)Dm^2)) - 1]^{-1}$ (asymptotically amplified by the square-lattice Watson constant $1024/\pi^4 \approx 10.5124$ on $\Z^2$ under nearest-neighbor dispersion), alongside an unconditional finite-cutoff algebraic lower bound in $d=1$ scaling as $(D^3/C_F^2)[(1-m^2)/((n-1)m^2) + D/(\pi M C_F\Lambda)]^{-3}$, power-law $1/r^\nu$ bounds (including marginal $\nu=d+2$ logarithmic cases), an unweighted orientational dissipation bound $\sigma_{\mathbf{s}}$ for hard-core off-lattice fluids, and a density-weighted orientational dissipation bound $\sigma_{\mathbf{s},w_\Lambda}$ for soft-core fluids, recovering the equilibrium HMW no-go continuously as dissipation vanishes. Second, on any fixed-multiplicity $d\le 2$ lattice with uniform quadratic stiffness and isotropic white noise $D > 0$, a uniform current-spectrum bound $S_{v,\alpha}(\mathbf{k}) \le C_v|\mathbf{k}|^2$ forbids spontaneous order ($\limsup_{h\to 0^+}\limsup_{N\to\infty} |m_{N,h}| = 0$) even at arbitrarily large dissipation. Third, on any single-layer ($M=1$) autonomous fixed $O(2)$ lattice (and across any complete layer-resolved basis for $M\ge 1$), the mode-resolved stabilization power obeys an exact zero-sum balance $\sum_{\mathbf{k}} P(\mathbf{k}) = 0$, whereas in coupled off-lattice fluids its real-space counterpart equals the positional mutual-information flow rate $\dot{I}_{\mathbf{r}\to\theta}$. Fourth, a constructive two-mode linear nonreciprocal Gaussian model attains our per-mode quadratic bound asymptotically within an exact factor of $4$ as $R = a\chi/D \to 0^+$ (ratio $(1-R)/4$), while aligned two-layer upper-triangular NRXY dynamics enhance infrared Goldstone fluctuations. Fifth, we benchmark the three-spin nonreciprocal Fokker--Planck PDE ($N_g=31$, relative equilibrium Gibbs density error $3.5\times 10^{-14}$, cross-checked by a sixth-order $18^3$ finite-difference sparse LU solver) and complement the proofs with double-precision GPU Langevin simulations across 1D/2D $O(2)$ and $O(3)$ lattices, conserved-torque versus conserved-noise dynamics, and field-pinned ($h > 0$) active repulsive flocks.\footnotemark[2]\textsuperscript{,}\footnotemark[3]
+\end{abstract}
+\footnotetext[1]{Public chronology (all times UTC; \href{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]
+\item \textbf{2026-12-20, 23:10 UTC} --- v1 (GitHub): Full PDF and \LaTeX{} source posted publicly (\url{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/v1}).
+\item \textbf{2026-12-20, 23:12 UTC} --- v1 (Zenodo / DataCite DOI): Registered \href{https://doi.org/10.5281/zenodo.25465773}{doi:10.5281/zenodo.25465773} (latest version at \href{https://doi.org/10.5281/zenodo.25465772}{doi:10.5281/zenodo.25465772}).
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\footnotetext[3]{Polished version of paper forthcoming.}
+
+\section{Introduction}
+
+Sixty years ago, Mermin and Wagner~\cite{MerminWagner1966} and Hohenberg~\cite{Hohenberg1967} proved one of the foundational no-go theorems of statistical physics: thermal Goldstone fluctuations destroy spontaneous breaking of continuous symmetries in one- and two-dimensional short-range systems at equilibrium~\cite{KosterlitzThouless1973,FrohlichSpencer1981,ZhuWang2026}. Subsequent extensions established rigorous equilibrium obstructions for power-law $1/r^\nu$ interactions ($\nu \ge 2d$)~\cite{Bruno2001}, equilibrium hard-core models of flocking~\cite{Tasaki2020}, and quantum systems with higher-rank multipole symmetries~\cite{Feistl2026}.
+
+Out of equilibrium, however, this paradigm breaks dramatically. Self-propelled polar flocks described by the Vicsek model~\cite{Vicsek1995} and Toner--Tu hydrodynamics~\cite{TonerTu1995,TonerTu1998} sustain true long-range orientational order in $d=2$, while nonreciprocal phase transitions~\cite{Fruchart2021,Pisegna2024,Avni2025}, driven-dissipative condensates~\cite{Altman2015}, and correlated- or conserved-noise dynamics~\cite{Ikeda2023,Galliano2023,MaireKuroda2026} exhibit a rich dichotomy between Mermin--Wagner-preserving and Mermin--Wagner-evading phases. Even among nonreciprocal lattice models, recent work has shown that earlier claims of continuous-$O(2)$ order in vision-cone $XY$ lattices stem from discrete spin--lattice anisotropy~\cite{LoosKlappMartynec2023,Bandini2024,Dopierala2025}, while non-Markovian dissipation combined with conservation laws can stabilize low-dimensional $O(N)$ order~\cite{Diessel2025}.
+
+Despite extensive work quantifying entropy production in active flocks, nonreciprocal systems, and stationary diffusions~\cite{Borthne2020,LoosKlapp2020,DaCostaPavliotis2022,Agranov2025} and powerful information-geometric inequalities in stochastic thermodynamics~\cite{Seifert2012,HorowitzEsposito2014,DechantSasa2018,DechantSasa2020,ItoDechant2020,DechantSasaIto2022,MatsumotoSasaDechant2025}, a fundamental question has remained open: \emph{Is there an exact, nonperturbative nonequilibrium generalization of the Hohenberg--Mermin--Wagner theorem that determines when driven systems can evade the infrared obstruction and establishes a universal thermodynamic lower bound on the entropy production required to sustain low-dimensional continuous long-range order?}
+
+Equilibrium HMW proofs fail out of equilibrium because they rely on the Boltzmann--Gibbs measure $e^{-\beta H}$ (for instance via the Bogoliubov inequality or McBryan--Spencer correlation bounds~\cite{Tasaki2020}). Conversely, standard thermodynamic uncertainty relations and fluctuation--response bounds~\cite{DechantSasa2018,DechantSasa2020} constrain time-integrated currents or finite-$N$ response rather than static spatial infrared divergences in the thermodynamic limit $N \to \infty$.
+
+In this work we resolve this gap directly from the exact stationary Fokker--Planck equation for finite-dimensional lattice spin models and off-lattice interacting particle fluids, without assuming detailed balance, reciprocity, equilibrium fluctuation--dissipation relations, or hydrodynamic coarse-graining. Our key observation is that the local mean probability-current velocity $\mathbf{v}_j = \mathbf{J}_j^{\mathbf{s}}/\pi$ enters the score function linearly ($D\nabla_{\mathbf{s}_j}\ln\pi = \mathbf{F}_j^{(h)} - \mathbf{v}_j$), enabling an exact Fourier Cram\'er--Rao Goldstone inequality whose right-hand side separates cleanly into a short-range directional force stiffness $K_\alpha(\mathbf{k}) \le C_F |\mathbf{k}|^2$ (whose imaginary Fourier sine terms cancel identically upon taking the real part, and whose symmetric weight $1-\cos(\mathbf{k}\cdot\mathbf{d}_{ij})$ cancels any antisymmetric component of the directional Jacobian $\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)$---so for fixed-coefficient antisymmetric pair-exchange interactions, nonreciprocity enters $K_\alpha(\mathbf{k})$ only implicitly through $\pi$, whereas general nonreciprocal drifts enter directly through $\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)$) and the power spectrum $S_{v,\alpha}(\mathbf{k})$ of the Killing-projected current velocity. Minimizing over all current spectra via an elementary two-line pointwise algebraic inequality yields exact, $\varepsilon$-free closed-form lower bounds on the mean-subtracted orientational dissipation $\sigma_{\mathrm{fluct}}$ across $d=2$, $d=1$ (with exact finite-cutoff corrections), fixed-$M$-layer lattices, power-law $1/r^\nu$ interactions (including marginal $\nu=d+2$ logarithmic cases), all $O(n)$ spin manifolds ($n \ge 2$), unweighted orientational dissipation $\sigma_{\mathbf{s}}$ in hard-core off-lattice fluids, and density-weighted orientational dissipation $\sigma_{\mathbf{s},w_\Lambda}$ in soft-core fluids, alongside a conserved-current no-go theorem, a single-layer zero-sum spectral stabilization-power balance / off-lattice information-flow identity, and a constructive linear Gaussian model attaining our per-mode bound asymptotically within an exact factor of $4$ in the strong-suppression limit.
+
+\section{Microscopic Formulation and Exact Score--Current Framework}
+
+Consider $N$ continuous $O(n)$ unit spins $\mathbf{s} = (\mathbf{s}_1,\dots,\mathbf{s}_N) \in (\Sph^{n-1})^N$ ($n \ge 2$; for $n=2$, $\mathbf{s}_j = (\cos\theta_j,\sin\theta_j)$ with $\theta_j \in \T = \R/2\pi\Z$) at positions $\mathbf{r} = (\mathbf{r}_1,\dots,\mathbf{r}_N) \in \T_L^d$ in a $d$-dimensional periodic box of side $L$ (with optional auxiliary variables $\mathbf{z}$, such as moving particle positions in active fluids or additional non-spin species). The spins obey the overdamped Stratonovich Langevin dynamics
+\begin{equation}
+\dd\mathbf{s}_j = \bigl(\mathbf{F}_j(\mathbf{s},\mathbf{r},\mathbf{z}) + h\,\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1\bigr)\,\dd t + \sqrt{2D}\,\mathbf{P}_{\mathbf{s}_j}\circ \dd\mathbf{W}_j, \qquad j = 1,\dots,N,
+\label{eq:sde}
+\end{equation}
+where $\mathbf{P}_{\mathbf{s}} := \mathbf{I}_n - \mathbf{s}\mathbf{s}^\top$ projects onto $T_{\mathbf{s}}\Sph^{n-1}$, $D > 0$ is a constant isotropic non-conserved orientational diffusivity, $h > 0$ is a uniform symmetry-breaking aligning field along $\hat{\mathbf{e}}_1$, and $\mathbf{F}_j \in T_{\mathbf{s}_j}\Sph^{n-1}$ is an arbitrary smooth ($C^1$) drift---neither gradient nor reciprocal in general---satisfying global $SO(n)$-equivariance:
+\begin{equation}
+\mathbf{F}_j(R\mathbf{s}_1,\dots,R\mathbf{s}_N,\mathbf{r},\mathbf{z}) = R\,\mathbf{F}_j(\mathbf{s}_1,\dots,\mathbf{s}_N,\mathbf{r},\mathbf{z}) \qquad \forall R \in SO(n),\; \forall j.
+\label{eq:equivariance}
+\end{equation}
+For the thermodynamic-limit statements to characterize \emph{genuine spontaneous symmetry breaking} (rather than explicit symmetry breaking transmitted from an auxiliary sector), we assume that the full zero-field coupled generator on $(\mathbf{s},\mathbf{r},\mathbf{z})$ and the stationary-state selection at $h > 0$ are globally $SO(n)$-invariant in the spin sector when $h=0$ (so that the $\hat{\mathbf{e}}_1$ direction is selected solely by $h > 0$; note that in motile active fluids such as Vicsek flocks, self-propulsion couples spin and spatial rotations jointly rather than preserving spin-only symmetry at fixed positions, whereas the finite-volume inequalities of Theorem~\ref{thm:master} and the field-limit bounds of Theorem~\ref{thm:bounds} remain valid verbatim for any $SO(n)$-equivariant orientational drift~\eqref{eq:equivariance} whenever $m_{N,h} \ge 0$ and $m \in (0,1)$).
+
+Let $\pi(\mathbf{s},\mathbf{r},\mathbf{z}) > 0$ be any smooth stationary density on $(\Sph^{n-1})^N \times \Omega \times \mathcal{Z}$---where $\Omega = (\T_L^d)^N$ for smooth/soft-core dynamics, a fixed lattice configuration, or an open hard-core domain $\Omega_{\mathrm{hc}} = \{\mathbf{r}\in(\T_L^d)^N : |\mathbf{d}_{ij}| > r_{\mathrm{hc}}\ \forall i\neq j\}$ with minimum-image torus displacement $\mathbf{d}_{ij} := \mathrm{disp}_L(\mathbf{r}_i - \mathbf{r}_j) \in (-L/2, L/2]^d$---satisfying the stationary Fokker--Planck equation
+\begin{equation}
+0 = -\sum_{j=1}^N \divg_{\Sph^{n-1},j}\mathbf{J}_j^{\mathbf{s}} - \mathcal{L}_{\mathbf{r},\mathbf{z}}^\dagger \pi, \qquad \mathbf{J}_j^{\mathbf{s}} := \bigl(\mathbf{F}_j + h\,\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1\bigr)\pi - D\,\nabla_{\Sph^{n-1},j}\pi,
+\label{eq:fp}
+\end{equation}
+where $\mathcal{L}_{\mathbf{r},\mathbf{z}}^\dagger\pi = \nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}} + \dots$ vanishes identically on an autonomous fixed lattice. We assume the orientational regularity and integrability conditions
+\begin{equation}
+\E_\pi\!\left[|\nabla_{\Sph^{n-1},j}\ln\pi|^2 + |\mathbf{v}_j|^2\right] < \infty, \qquad
+\E_\pi\!\left[\bigl|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\bigr| + \bigl|\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i\bigr|\,\bigl|\mathcal{L}_{j,\alpha}\ln\pi\bigr|\right] < \infty \qquad \forall i,j,\alpha,
+\label{eq:reg_hyp}
+\end{equation}
+so that all angular expectations and spin-space integrations by parts (taken strictly with respect to $\mathbf{s}$ at fixed $\mathbf{r}\in\Omega$, remaining boundary-free even on $\Omega_{\mathrm{hc}}$) are well-defined Lebesgue integrals. We adopt standard overdamped stochastic-thermodynamic conventions~\cite{Seifert2012,DaCostaPavliotis2022}: all spin variables $\mathbf{s}_j$ are even under time reversal, and the orientational Wiener increments $\mathbf{W}_j$ are independent of any auxiliary noise (block-diagonal diffusion tensor with constant orientational block $D\,\mathbf{P}_{\mathbf{s}_j}$). Define the local mean orientational current velocity $\mathbf{v}_j := \mathbf{J}_j^{\mathbf{s}}/\pi \in T_{\mathbf{s}_j}\Sph^{n-1}$ and the steady-state orientational entropy production rate per spin~\cite{Seifert2012,DaCostaPavliotis2022}:
+\begin{equation}
+\sigma_{\mathbf{s}} := \frac{1}{ND}\sum_{j=1}^N \E_\pi\!\left[|\mathbf{v}_j|^2\right] \ge 0.
+\label{eq:sigma_def}
+\end{equation}
+In any coupled overdamped Langevin fluid with even-parity auxiliary coordinates and strictly positive block-diagonal auxiliary diffusivity ($D_{\mathbf{r}} > 0$, non-degenerate noise), the total steady-state entropy production rate per particle obeys $\sigma_{\mathrm{tot}} = \sigma_{\mathbf{s}} + \sigma_{\mathbf{r}} + \sigma_{\mathbf{z}} \ge \sigma_{\mathbf{s}}$; even for degenerate or deterministic auxiliary dynamics ($D_{\mathbf{r}} = 0$), the mathematical quantity $\sigma_{\mathbf{s}}$ in~\eqref{eq:sigma_def} remains the exact nonnegative orientational subsystem dissipation functional~\cite{DaCostaPavliotis2022}.
+
+For each transverse Goldstone channel $\alpha \in \{2,\dots,n\}$, the $SO(n)$ generator $L_{1\alpha}$ defines a divergence-free Killing vector field $\mathbf{e}_{j,\alpha} := L_{1\alpha}\mathbf{s}_j = s_{j,1}\hat{\mathbf{e}}_\alpha - s_{j,\alpha}\hat{\mathbf{e}}_1 \in T_{\mathbf{s}_j}\Sph^{n-1}$ and directional derivative $\mathcal{L}_{j,\alpha} := \mathbf{e}_{j,\alpha}\cdot\nabla_{\Sph^{n-1},j}$ satisfying exact integration by parts $\int_{\Sph^{n-1}} f(\mathcal{L}_{j,\alpha} g)\,\dd\mu = -\int_{\Sph^{n-1}} (\mathcal{L}_{j,\alpha} f) g\,\dd\mu$ (for $n=2$, $\mathcal{L}_{j,2} = \partial_{\theta_j}$). Let $m_{N,h} := \frac{1}{N}\sum_{j=1}^N \E_\pi[s_{j,1}]$ be the finite-volume magnetization (assumed nonnegative, $m_{N,h} \ge 0$, in Theorem~\ref{thm:master}(3) and Theorem~\ref{thm:bounds} when aligned with $h > 0$; Theorem~\ref{thm:master}(2) holds for any real $m_{N,h}$), and for $\mathbf{k} \in \frac{2\pi}{L}\Z^d$ define the Fourier observables
+\begin{align}
+A_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j} s_{j,\alpha}, & \chi_\alpha(\mathbf{k}) &:= \E_\pi[|A_{\mathbf{k},\alpha}|^2], \nonumber\\
+S_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j} \mathcal{L}_{j,\alpha}\ln\pi, & I_\alpha(\mathbf{k}) &:= \E_\pi[|S_{\mathbf{k},\alpha}|^2], \nonumber\\
+V_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j} (\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j), & S_{v,\alpha}(\mathbf{k}) &:= \E_\pi[|V_{\mathbf{k},\alpha}|^2], \nonumber\\
+F^{(h)}_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j}(\mathbf{e}_{j,\alpha}\cdot\mathbf{F}_j - h\,s_{j,\alpha}).
+\label{eq:fourier_obs}
+\end{align}
+
+\section{Main Theorems}
+
+\subsection{Score--Current Cram\'er--Rao Bound and \texorpdfstring{$O(n)$}{O(n)} Killing Identity}
+
+\begin{theorem}[Exact Score--Current Susceptibility Bound and $O(n)$ Killing Identity]
+\label{thm:master}
+For every finite $N$, $h > 0$, wavevector $\mathbf{k} \in \frac{2\pi}{L}\Z^d$, and transverse channel $\alpha \in \{2,\dots,n\}$:
+\begin{enumerate}
+\item \textbf{Score--drift--current identity:} $D\,S_{\mathbf{k},\alpha} = F^{(h)}_{\mathbf{k},\alpha} - V_{\mathbf{k},\alpha}$ pointwise identically.
+\item \textbf{Fourier Cram\'er--Rao Goldstone bound:} $m_{N,h}^2 \le \chi_\alpha(\mathbf{k}) I_\alpha(\mathbf{k})$ unconditionally (hence $I_\alpha(\mathbf{k}) = 0 \implies m_{N,h} = 0$, and $\chi_\alpha(\mathbf{k}) \ge m_{N,h}^2 / I_\alpha(\mathbf{k})$ whenever $I_\alpha(\mathbf{k}) > 0$).
+\item \textbf{Nonreciprocal Fisher-information bound:} Defining the directional force stiffness
+\begin{equation}
+K_\alpha(\mathbf{k}) := \frac{1}{N}\sum_{i,j=1}^N \E_\pi\!\left[\bigl(1 - \cos(\mathbf{k}\cdot\mathbf{d}_{ij})\bigr)\,\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\right],
+\label{eq:K_def}
+\end{equation}
+and the mode stabilization power $P_\alpha(\mathbf{k}) := -\operatorname{Re}\E_\pi[V_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}]$, we have the exact identity $D\,I_\alpha(\mathbf{k}) = K_\alpha(\mathbf{k}) + h\,m_{N,h} + P_\alpha(\mathbf{k})$ and the quadratic bound
+\begin{equation}
+I_\alpha(\mathbf{k}) \le \left(\frac{\sqrt{S_{v,\alpha}(\mathbf{k})}}{2D} + \sqrt{\frac{S_{v,\alpha}(\mathbf{k})}{4D^2} + \frac{\overline{K}(\mathbf{k}) + h\,m_{N,h}}{D}}\right)^2,
+\label{eq:quad_I}
+\end{equation}
+for any $\overline{K}(\mathbf{k}) \ge \max(K_\alpha(\mathbf{k}), 0)$. In particular, for short-range drifts $K_\alpha(\mathbf{k}) \le |K_\alpha(\mathbf{k})| \le C_F^{\mathrm{avg}}|\mathbf{k}|^2 \le C_F^{\mathrm{sharp}}|\mathbf{k}|^2$, where the ensemble-averaged stiffness $C_F^{\mathrm{avg}}$ and uniform support stiffness $C_F^{\mathrm{sharp}}$ are defined with well-ordered scalar suprema and minimum-image displacements $\mathbf{d}_{ij} = \mathrm{disp}_L(\mathbf{r}_i - \mathbf{r}_j)$:
+\begin{align}
+C_F^{\mathrm{avg}} &:= \frac{1}{2}\sup_\alpha \lambda_{\max}\!\left(\frac{1}{N}\sum_{i\neq j}\E_\pi\!\left[\bigl|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\bigr|\,\mathbf{d}_{ij}\mathbf{d}_{ij}^\top\right]\right), \nonumber\\
+C_F^{\mathrm{sharp}} &:= \frac{1}{2}\sup_{(\mathbf{s},\mathbf{r},\mathbf{z})\in\mathrm{supp}(\pi)}\sup_{i,\alpha}\lambda_{\max}\!\left(\sum_{j\neq i}\bigl|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\bigr|\,\mathbf{d}_{ij}\mathbf{d}_{ij}^\top\right).
+\label{eq:CF_sharp}
+\end{align}
+On a $d$-dimensional unit hypercubic lattice with nearest-neighbor ferromagnetic exchange $J > 0$ (or $|J|$ for signed exchange, plus arbitrary on-site nonreciprocal couplings at $\mathbf{d}_{ij} = \mathbf{0}$), $C_F^{\mathrm{sharp}} = J$ exactly, and all on-site nonreciprocal couplings drop out of $K_\alpha(\mathbf{k})$ identically.
+\item \textbf{Exact $O(n)$ Killing-field norm identity (factor $1$, not $n-1$):} For every $\mathbf{s}_j \in \Sph^{n-1}$ and every tangent vector $\mathbf{v}_j \in T_{\mathbf{s}_j}\Sph^{n-1}$,
+\begin{equation}
+\sum_{\alpha=2}^n (\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j)^2 = s_{j,1}^2|\mathbf{v}_j|^2 + v_{j,1}^2 \le |\mathbf{v}_j|^2.
+\label{eq:killing_norm}
+\end{equation}
+\item \textbf{Lattice Parseval, $M$-layer normalization, and $O(2)$ uniform-chasing ($\mathbf{k}=\mathbf{0}$) immunity:} On a periodic lattice $\Lambda_L = (\Z/L\Z)^d$ with unique Brillouin-zone representatives $\BZ_L := \frac{2\pi}{L}\Z^d \cap (-\pi,\pi]^d$ ($|\BZ_L| = L^d$, no Nyquist double-counting for even $L$) and $M \ge 1$ spins per spatial site ($N = M L^d$),
+\begin{equation}
+\frac{1}{L^d}\sum_{\alpha=2}^n\sum_{\mathbf{k}\in\BZ_L\setminus\{\mathbf{0}\}} \chi_\alpha(\mathbf{k}) \le M(1 - m_{N,h}^2), \qquad
+\frac{1}{L^d D}\sum_{\alpha=2}^n\sum_{\mathbf{k}\in\BZ_L\setminus\{\mathbf{0}\}} S_{v,\alpha}(\mathbf{k}) \le M\,\sigma_{\mathrm{fluct}},
+\label{eq:parseval}
+\end{equation}
+where $\sigma_{\mathrm{fluct}} := \sigma_{\mathbf{s}} - \frac{1}{D}\sum_{\alpha=2}^n \E_\pi[\bar{v}_\alpha^2]$ is the mean-subtracted orientational dissipation and $\bar{v}_\alpha := \frac{1}{N}\sum_{j=1}^N (\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j)$. For single-layer ($M=1$) $O(2)$ lattices, $\sigma_{\mathrm{fluct}} = \frac{1}{ND}\sum_j \E_\pi[(v_j - \bar{v})^2]$ equals the strictly $\mathbf{k}\neq\mathbf{0}$ fluctuating dissipation identically, so any spatially uniform scalar rotation or chiral chasing ($v_j \equiv \Omega$) sits exclusively at $\mathbf{k}=\mathbf{0}$ and contributes zero to $\sigma_{\mathrm{fluct}}$; for $M > 1$ (e.g.\ opposite spatially uniform layer velocities $v_{x,A} = -v_{x,B} = \Omega$) or $n \ge 3$, $\sigma_{\mathrm{fluct}}$ upper-bounds the nonzero spatial Killing-projected spectrum in~\eqref{eq:parseval} rather than coinciding with it, and $\bar{v}_\alpha$ subtracts spatially uniform Killing-projection means rather than arbitrary rigid ambient $SO(n)$ rotations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows directly from dividing the current definition $\mathbf{J}_j^{\mathbf{s}} = (\mathbf{F}_j + h\,\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1)\pi - D\,\nabla_{\Sph^{n-1},j}\pi$ in~\eqref{eq:fp} by $\pi > 0$, contracting with $\mathbf{e}_{j,\alpha}$ (noting $\mathbf{e}_{j,\alpha}\cdot\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1 = -s_{j,\alpha}$), and Fourier transforming. For~(2), holding particle positions $\mathbf{r}$ fixed during angular differentiation, integration by parts in $\mathbf{s}_\ell$ (valid under~\eqref{eq:reg_hyp}) gives $\E_\pi[A_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}] = -\frac{1}{N}\sum_j \E_\pi[\mathcal{L}_{j,\alpha} s_{j,\alpha}] = -m_{N,h}$; Cauchy--Schwarz in $L^2(\pi)$ gives $\chi_\alpha(\mathbf{k}) I_\alpha(\mathbf{k}) \ge m_{N,h}^2$. For~(3), taking $\operatorname{Re}\E_\pi[\cdot\,S_{-\mathbf{k},\alpha}]$ of~(1) yields $D I_\alpha(\mathbf{k}) = \operatorname{Re}\E_\pi[F^{(h)}_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}] + P_\alpha(\mathbf{k})$. Under~\eqref{eq:reg_hyp}, integration by parts in $\mathbf{s}_j$ gives
+\[
+\operatorname{Re}\E_\pi[F^{(h)}_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}] = -\frac{1}{N}\sum_{i,j=1}^N \E_\pi\!\left[\cos(\mathbf{k}\cdot(\mathbf{r}_i - \mathbf{r}_j))\,\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i - h\,s_{i,\alpha})\right],
+\]
+where taking the real part annihilates the imaginary sine component identically even when $\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)$ is nonreciprocal! By global $SO(n)$-equivariance~\eqref{eq:equivariance}, $\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i$ is invariant under simultaneous $L_{1\alpha}$-rotation of all spins, so $\sum_{j=1}^N \mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i) \equiv 0$ identically; adding this zero yields $K_\alpha(\mathbf{k}) + h m_{N,h}$. Applying $P_\alpha(\mathbf{k}) \le \sqrt{S_{v,\alpha}(\mathbf{k}) I_\alpha(\mathbf{k})}$ and solving the quadratic inequality for $\sqrt{I_\alpha(\mathbf{k})}$ yields~\eqref{eq:quad_I}; using $1-\cos x \le x^2/2$ yields~\eqref{eq:CF_sharp}. For~(4), $\mathbf{v}_j\cdot\mathbf{s}_j = 0$ implies $\sum_{\alpha=2}^n s_{j,\alpha} v_{j,\alpha} = -s_{j,1} v_{j,1}$ and $\sum_{\alpha=2}^n s_{j,\alpha}^2 = 1 - s_{j,1}^2$, so direct expansion gives $\sum_{\alpha=2}^n (s_{j,1} v_{j,\alpha} - s_{j,\alpha} v_{j,1})^2 = s_{j,1}^2|\mathbf{v}_j|^2 + v_{j,1}^2$; Cauchy--Schwarz gives $s_{j,1}^2 v_{j,1}^2 \le (1-s_{j,1}^2)(|\mathbf{v}_j|^2 - v_{j,1}^2)$, canceling $s_{j,1}^2 v_{j,1}^2$ to give $v_{j,1}^2 \le (1-s_{j,1}^2)|\mathbf{v}_j|^2$ and hence~\eqref{eq:killing_norm}. Part~(5) follows from lattice Parseval on $\BZ_L$, Cauchy--Schwarz across the $M$ spins sharing each spatial site ($(\sum_{a=1}^M X_{x,a})^2 \le M\sum_{a=1}^M X_{x,a}^2$), dropping $\chi_\alpha(\mathbf{0})\ge 0$, Jensen's inequality $\frac{1}{N}\sum_j \E_\pi[s_{j,1}^2] \ge m_{N,h}^2$, and~\eqref{eq:killing_norm}.
+\end{proof}
+
+\subsection{Exact \texorpdfstring{$\varepsilon$}{epsilon}-Free Closed-Form Entropy-Production Bounds}
+
+The key technical engine converting the mode-wise quadratic bound~\eqref{eq:quad_I} into an exact thermodynamic-limit theorem---requiring zero pointwise-convergence assumptions on $S_{v,\alpha}(\mathbf{k})$ as $N \to \infty$---is an elementary completing-the-square inequality.
+
+\begin{lemma}[Pointwise Quadratic Water-Filling Inequality]
+\label{lem:waterfilling}
+For every $x > 0$, $s \ge 0$, and $x_* > 0$,
+\begin{equation}
+\frac{1}{(\sqrt{s} + \sqrt{s+x})^2} + \frac{4}{x_*^2}\,s \;\ge\; \frac{2}{x_*^2}\left(\sqrt{x^2 + x_*^2} - x\right),
+\label{eq:pointwise_wf}
+\end{equation}
+with exact equality if and only if $s = (\sqrt{x^2+x_*^2}-x)^2 / (4\sqrt{x^2+x_*^2})$.
+\end{lemma}
+
+\begin{proof}
+Set $r := \sqrt{s} + \sqrt{s+x} > 0$. Then $\sqrt{s+x} - \sqrt{s} = x/r$, so $4s = (r - x/r)^2 = r^2 - 2x + x^2/r^2$, and
+\[
+\frac{1}{r^2} + \frac{4s}{x_*^2} = \frac{1}{x_*^2}\left[\left(r - \frac{\sqrt{x^2+x_*^2}}{r}\right)^2 + 2\sqrt{x^2+x_*^2} - 2x\right] \ge \frac{2}{x_*^2}\left(\sqrt{x^2+x_*^2} - x\right). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Universal Nonequilibrium Mermin--Wagner Bounds]
+\label{thm:bounds}
+Suppose a sequence of finite-volume stationary states attains spontaneous order $m := \lim_{h\to 0^+}\liminf_{N\to\infty} m_{N,h} \in (0,1)$, and define the asymptotic fluctuating and total orientational entropy production rates
+\[\sigma_{\mathrm{fluct}} := \limsup_{h\to 0^+}\limsup_{N\to\infty} \sigma_{\mathrm{fluct}}^{(N,h)}, \qquad \sigma_{\mathbf{s}} := \limsup_{h\to 0^+}\limsup_{N\to\infty}\sigma_{\mathbf{s}}^{(N,h)}.\] Let $\Lambda \in (0,\pi]$ be any ball radius contained in the first Brillouin zone $\BZ_L$ on $\Z^d$ (with $\Lambda > 0$ arbitrary in the off-lattice continuum setting of Part~(4)). Under the uniform $(N,h)$-independent stiffness hypothesis stated in each part below:
+\begin{enumerate}
+\item \textbf{Two-dimensional short-range $O(n)$ lattice bound ($d=2$, fixed finite $M \ge 1$ spins per site, all $m\in(0,1)$, $\varepsilon$-free):} Assume there exists a finite $(N,h)$-independent constant $C_F \in (0,\infty)$ such that either $K_\alpha^{(N,h)}(\mathbf{k}) \le C_F|\mathbf{k}|^2$ uniformly for $0 < |\mathbf{k}| \le \Lambda$ or $\limsup_{h\to 0^+}\limsup_{N\to\infty}\sup_{0<|\mathbf{k}|\le\Lambda}\allowbreak K_\alpha^{(N,h)}(\mathbf{k})/|\mathbf{k}|^2 \le C_F$ (e.g.\ finite uniform $C_F^{\mathrm{sharp}} < \infty$ or $\limsup_{h\to 0^+}\limsup_{N\to\infty} C_F^{\mathrm{avg}}(\pi_{N,h}) \le C_F$). Then
+\begin{equation}
+\sigma_{\mathrm{fluct}} \;\ge\; \frac{(n-1)\,C_F\,\Lambda^4}{2\pi\,M}\,\frac{1}{\exp\!\left(\dfrac{8\pi M\,C_F(1-m^2)}{(n-1)\,D\,m^2}\right) - 1}.
+\label{eq:bound_2d}
+\end{equation}
+Inverting~\eqref{eq:bound_2d} gives the logarithmic upper bound $m^2 \le [1 + \frac{(n-1)D}{8\pi M C_F}\ln(1 + \frac{(n-1)C_F\Lambda^4}{2\pi M \sigma_{\mathrm{fluct}}})]^{-1}$, which recovers the equilibrium HMW no-go ($m\to 0$) continuously as $\sigma_{\mathrm{fluct}}\to 0^+$; the right-hand side of~\eqref{eq:bound_2d} obeys the leading large-$m$ asymptotic equivalence $\sim \frac{(n-1)^2 D\Lambda^4}{16\pi^2 M^2}\frac{m^2}{1-m^2}$ as $m\to 1^-$.
+\item \textbf{One-dimensional short-range $O(n)$ lattice bound ($d=1$, exact finite cutoff $\Lambda \in (0,\pi]$, $M \ge 1$):} Under the same uniform quadratic stiffness hypothesis $K_\alpha^{(N,h)}(k) \le C_F|k|^2$, writing $U(x_*) := \Lambda\sqrt{C_F/(Dx_*)}$ and $c_1(U) := \int_0^U 2(\sqrt{u^4+1}-u^2)\,\dd u$, every $x_* > 0$ satisfies
+\[
+\frac{M(1-m^2)}{(n-1)m^2} + \frac{M\sigma_{\mathrm{fluct}}}{(n-1)Dx_*^2} \;\ge\; \frac{1}{\pi}\sqrt{\frac{D}{C_F}}\,\frac{c_1(U(x_*))}{\sqrt{x_*}}.
+\]
+Using the exact tail bound $c_1(\infty) - c_1(U) \le 1/U$ (where $c_1(\infty) = \Gamma(1/4)^2/(3\sqrt{\pi}) \approx 2.47210$), the cutoff shift cancels $x_*$ identically and optimizing over $x_* > 0$ yields the \emph{unconditional finite-cutoff} bound valid for all $\Lambda \in (0,\pi]$ and $m\in(0,1)$:
+\begin{equation}
+\sigma_{\mathrm{fluct}} \;\ge\; \frac{27 c_1(\infty)^4}{256\pi^4 M^4}\,\frac{D^3}{C_F^2}\,\frac{n-1}{\left(\dfrac{1-m^2}{(n-1)m^2} + \dfrac{D}{\pi M C_F \Lambda}\right)^3},
+\label{eq:bound_1d}
+\end{equation}
+whose $M=1$ small-$m$ (or continuum-scaling-limit, $D/(C_F\Lambda) \ll (1-m^2)/[(n-1)m^2]$) asymptote is $0.0404379\,(D^3/C_F^2)(n-1)^4 m^6/(1-m^2)^3$.
+\item \textbf{Power-law $1/r^\nu$ interactions ($\nu \ge 2d$, $M=1$, alternative uniform stiffness hypotheses):} Rather than quadratic stiffness, assume uniform $(N,h)$-independent power-law stiffness on $0 < |\mathbf{k}| \le \Lambda$ (which holds whenever the angular derivatives obey uniform decay $|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)| \le c_0|\mathbf{d}_{ij}|^{-\nu}$, noting that drift-magnitude decay alone does not suffice):
+\begin{itemize}
+\item For $d=1$ and $\nu \in (2,3)$ with uniform stiffness $K_\alpha^{(N,h)}(k) \le C_\nu|k|^\gamma$ ($\gamma := \nu-1 \in (1,2)$), using $I_\gamma(\infty) - I_\gamma(U) \le \frac{1}{(\gamma-1)U^{\gamma-1}}$ with $I_\gamma(\infty) := \Gamma(\frac{1}{2\gamma})\Gamma(\frac{1}{2}-\frac{1}{2\gamma})/((\gamma+1)\sqrt{\pi})$ and $A_{\Lambda,\gamma} := \frac{1-m^2}{(n-1)m^2} + \frac{D}{\pi(\gamma-1)C_\nu\Lambda^{\gamma-1}}$ gives the unconditional finite-cutoff bound
+\begin{equation}
+\sigma_{\mathrm{fluct}} \;\ge\; (n-1)\,D\,\frac{(\gamma-1)(\gamma+1)^{\frac{\gamma+1}{\gamma-1}}}{(2\gamma)^{\frac{2\gamma}{\gamma-1}}}\left(\frac{I_\gamma(\infty)}{\pi}\right)^{\frac{2\gamma}{\gamma-1}}\left(\frac{D}{C_\nu}\right)^{\frac{2}{\gamma-1}} A_{\Lambda,\gamma}^{-\frac{\gamma+1}{\gamma-1}}.
+\label{eq:bound_powerlaw}
+\end{equation}
+\item At the marginal inverse-square threshold ($d=1, \nu=2$) with uniform linear stiffness $K_\alpha^{(N,h)}(k) \le C_2|k|$, exact integration yields
+\begin{equation}
+\sigma_{\mathrm{fluct}} \;\ge\; \frac{2(n-1)\,C_2\,\Lambda^2}{\pi}\,\frac{1}{\exp\!\left(\dfrac{2\pi C_2(1-m^2)}{(n-1)Dm^2}\right) - 1}.
+\label{eq:bound_1d_marginal}
+\end{equation}
+\item At the marginal logarithmic-stiffness thresholds $(d,\nu) = (2,4)$ and $(1,3)$ with uniform stiffness $K_\alpha^{(N,h)}(\mathbf{k}) \le C_{\mathrm{marg}}|\mathbf{k}|^2\ln(e\Lambda/|\mathbf{k}|)$, defining $x(k) := \frac{C_{\mathrm{marg}}}{D}k^2\ln(e\Lambda/k)$ (strictly increasing on $(0,\Lambda]$) and applying the elementary bound $\frac{2}{x_*^2}(\sqrt{x^2+x_*^2}-x) \ge (x^2+x_*^2)^{-1/2}$ with $x_* = x(k_0)$ yields an unconditional strictly positive double-exponential bound in $d=2$: $\sigma_{\mathrm{fluct}} \ge \frac{1-m^2}{m^2} D\,x(k_0)^2 > 0$ with $k_0 := e\Lambda\exp\!\left(-\exp\!\left(\frac{4\pi\sqrt{2}\,C_{\mathrm{marg}}(1-m^2)}{(n-1)Dm^2}\right)\right) < \Lambda$, while applying $\ln(e\Lambda/k) \le \frac{1}{\delta}(e\Lambda/k)^\delta$ ($\delta\in(0,1)$) into~\eqref{eq:bound_powerlaw} yields an unconditional strictly positive log-corrected algebraic bound in $d=1$.
+\end{itemize}
+\item \textbf{Off-lattice active aligning fluids (hard-core and density-weighted soft-core, $d=2$ and $d=1$, any $\Lambda > 0$, thermodynamic volume sequence $L_N \to \infty$):} For $N$ particles in $\T_{L_N}^d$ ($L_N \to \infty$ as $N \to \infty$) with Gaussian window $w_\Lambda(\mathbf{k}) = e^{-|\mathbf{k}|^2/(2\Lambda^2)}$, strictly positive torus kernel $\hat{w}_\Lambda(\mathbf{r}) := \frac{1}{L_N^d}\sum_{\mathbf{k}\in\frac{2\pi}{L_N}\Z^d} w_\Lambda(\mathbf{k}) e^{\ii\mathbf{k}\cdot\mathbf{r}} > 0$, local packing density $D_i(\mathbf{r}) := \sum_{j=1}^N \hat{w}_\Lambda(\mathbf{r}_i-\mathbf{r}_j)$ (dimensions $[\mathrm{length}]^{-d}$), and finite-volume density-weighted orientational dissipation $\sigma_{\mathbf{s}, w_\Lambda}^{(N,h)} := \frac{1}{ND}\sum_{i=1}^N \E_{\pi_{N,h}}[D_i(\mathbf{r})|\mathbf{v}_i|^2]$:
+\begin{itemize}
+\item \emph{Hard-core fluids:} Assume hard-core exclusion $|\mathbf{d}_{ij}| \ge r_{\mathrm{hc}} > 0$ on $\mathrm{supp}(\pi_{N,h})$ (which implies uniform packing $D_i(\mathbf{r}) \le M_\Lambda < \infty$ a.s.\ independent of $N$) \emph{and} a uniform $(N,h)$-independent quadratic stiffness bound $C_F \in (0,\infty)$ on $0 < |\mathbf{k}| \le \Lambda$ (for instance, finite uniform $C_F^{\mathrm{sharp}} < \infty$, which holds whenever hard-core exclusion is combined with finite interaction range $R_{\mathrm{int}}$---or a uniformly summable spatial second moment $\sum_{j\neq i}|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)|\,|\mathbf{d}_{ij}|^2 \le 2C_F$---and uniformly bounded angular drift derivatives on $\mathrm{supp}(\pi_{N,h})$). Then in $d=2$,
+\begin{equation}
+\sigma_{\mathbf{s}} \;\ge\; \frac{(n-1)\,C_F\,\Lambda^4}{2\pi\,e^{1/2}\,M_\Lambda}\,\frac{1}{\exp\!\left(\dfrac{8\pi e^{1/2} M_\Lambda C_F (1-m^2)}{(n-1)Dm^2}\right) - 1}
+\label{eq:bound_offlattice}
+\end{equation}
+(with $\sigma_{\mathrm{tot}} \ge \sigma_{\mathbf{s}}$ whenever auxiliary noise is block-diagonal and non-degenerate), and in $d=1$, $\sigma_{\mathbf{s}} \ge \frac{27 c_1(\infty)^4}{256\pi^4 e^2}\frac{D^3}{M_\Lambda^4 C_F^2}(n-1)[\frac{1-m^2}{(n-1)m^2} + \frac{D}{\pi e^{1/2} M_\Lambda C_F \Lambda}]^{-3}$ (both exponent and prefactor are dimensionally exact and independent of global density $\rho$ because $[M_\Lambda]=L^{-d}$).
+\item \emph{General soft-core fluids ($D_{\mathbf{r}} > 0$):} Without any support-supremum assumption, define $\overline{M}_\Lambda^{\perp,(N,h)} := \frac{1}{N}\sum_{i=1}^N \E_{\pi_{N,h}}[D_i(\mathbf{r})(1-s_{i,1}^2)]$, which obeys $\overline{M}_\Lambda^{\perp,(N,h)} \le \|D_\Lambda\|_{L^p(\pi_{N,h})}\allowbreak(1-m_{N,h}^2)^{1-1/p}$ ($p > 1$), and $\sigma_{\mathbf{s}, w_\Lambda} := \limsup_{h\to 0^+}\allowbreak\limsup_{N\to\infty}\sigma_{\mathbf{s}, w_\Lambda}^{(N,h)}$. Assume two independent uniform thermodynamic-limit finiteness bounds $C_F, \overline{M}_\Lambda^\perp \in (0,\infty)$: (i) $\limsup_{h\to 0^+}\allowbreak\limsup_{N\to\infty}\allowbreak C_F^{\mathrm{avg}}(\pi_{N,h}) \le C_F$ (satisfied, for example, by finite-range uniformly bounded angular drift derivatives with uniformly bounded local pair density) and (ii) $\limsup_{h\to 0^+}\allowbreak\limsup_{N\to\infty}\allowbreak \overline{M}_\Lambda^{\perp,(N,h)} \le \overline{M}_\Lambda^\perp$ (implied, for example, by uniform $L^p$ local-density moment stability $\sup_{N,h}\allowbreak\|D_\Lambda\|_{L^p(\pi_{N,h})} < \infty$ for some $p>1$). Then in $d=2$,
+\begin{equation}
+\sigma_{\mathbf{s}, w_\Lambda} \;\ge\; \frac{(n-1)\,C_F\,\Lambda^4}{2\pi\,e^{1/2}}\,\frac{1}{\exp\!\left(\dfrac{8\pi e^{1/2} C_F\,\overline{M}_\Lambda^\perp}{(n-1)Dm^2}\right) - 1} \;>\; 0
+\label{eq:bound_softcore}
+\end{equation}
+(note that~\eqref{eq:bound_softcore} bounds the density-weighted dissipation $\sigma_{\mathbf{s}, w_\Lambda}$, and does not by itself yield a positive lower bound on unweighted $\sigma_{\mathbf{s}}$ without additional control on local packing density).
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+At finite $N = M L^d$, $h > 0$, and arbitrary $x_* > 0$, define the unique-representative ball $\mathcal{K}_\Lambda(L) := \{\mathbf{k}\in\BZ_L : 0 < |\mathbf{k}| \le \Lambda\}$ (explicitly intersected with $\BZ_L = \frac{2\pi}{L}\Z^d \cap (-\pi,\pi]^d$ so that Nyquist modes on even-$L$ lattices are never double-counted). Because $m = \lim_{h\to 0^+}\liminf_{N\to\infty} m_{N,h} \in (0,1)$, for every sufficiently small fixed $h > 0$ we have $\underline{m}(h) := \liminf_{N\to\infty} m_{N,h} > 0$, so $m_{N,h} > 0$ holds for all sufficiently large $N$ at that $h$ (likewise, if only an iterated limsup stiffness bound $\limsup_{h\to 0^+}\limsup_{N\to\infty} C_F^{\mathrm{avg}}(\pi_{N,h}) \le C_F$ is assumed, then for any $\varepsilon > 0$ we set $\widetilde{C}_F := C_F + \varepsilon$, which bounds $K_\alpha^{(N,h)}(\mathbf{k})/|\mathbf{k}|^2$ for all sufficiently large $N$ at every sufficiently small $h > 0$, and let $\varepsilon \to 0^+$ at the end). Apply Lemma~\ref{lem:waterfilling} pointwise to every $\mathbf{k} \in \mathcal{K}_\Lambda(L)$ and $\alpha \in \{2,\dots,n\}$ with $x_{\mathbf{k}} = (\widetilde{C}_F|\mathbf{k}|^2 + h m_{N,h})/D$ and $s_{\mathbf{k},\alpha} = S_{v,\alpha}(\mathbf{k})/(4D^2)$. Summing over $\alpha$ and $\mathbf{k} \in \mathcal{K}_\Lambda(L)$, dividing by $L^d$ (not $N = M L^d$), and substituting the exact $M$-layer Parseval inequalities~\eqref{eq:parseval} yields the exact finite-volume $M$-layer Riemann-sum inequality (for $m_{N,h} > 0$):
+\begin{equation}
+\frac{M(1 - m_{N,h}^2)}{m_{N,h}^2} + \frac{M\,\sigma_{\mathrm{fluct}}^{(N,h)}}{D\,x_*^2} \;\ge\; \frac{n-1}{L^d}\sum_{\mathbf{k}\in\mathcal{K}_\Lambda(L)} \frac{2}{x_*^2}\left(\sqrt{x_{\mathbf{k}}^2 + x_*^2} - x_{\mathbf{k}}\right).
+\label{eq:master_riemann}
+\end{equation}
+Since $m_{N,h} \le 1$, replacing $h m_{N,h}$ by the upper bound $h$ (decreasing the nonnegative right-hand side) yields a deterministic Riemann sum of a smooth bounded function of $\mathbf{k}$ independent of $\pi_{N,h}$; taking $\limsup_{N\to\infty}$ (using $\limsup_{N\to\infty} (1-m_{N,h}^2)/m_{N,h}^2 = (1-\underline{m}(h)^2)/\underline{m}(h)^2$), then $\limsup_{h\to 0^+}$, and finally $\varepsilon \to 0^+$ yields unconditionally
+\begin{equation}
+\frac{M(1-m^2)}{(n-1)m^2} + \frac{M\,\sigma_{\mathrm{fluct}}}{(n-1)Dx_*^2} \;\ge\; \int_{|\mathbf{k}|\le\Lambda}\frac{\dd^d k}{(2\pi)^d}\,\frac{2}{x_*^2}\left(\sqrt{\left(\frac{C_F|\mathbf{k}|^2}{D}\right)^2 + x_*^2} - \frac{C_F|\mathbf{k}|^2}{D}\right) \qquad \forall x_* > 0.
+\label{eq:master_cont}
+\end{equation}
+For~(1) ($d=2$), changing variables to $x = C_F k^2/D \in [0, X_\Lambda]$ ($X_\Lambda := C_F\Lambda^2/D$) and using the exact antiderivative $\int_0^{X_\Lambda} \frac{2}{x_*^2}(\sqrt{x^2+x_*^2}-x)\,\dd x = \arsinh(X_\Lambda/x_*) + X_\Lambda(\sqrt{X_\Lambda^2+x_*^2}-X_\Lambda)/x_*^2$, we choose $x_* = X_\Lambda/\sinh\alpha$ with $\alpha := \frac{4\pi M C_F(1-m^2)}{(n-1)Dm^2}$. The $\arsinh(X_\Lambda/x_*)$ term cancels $\frac{M(1-m^2)}{(n-1)m^2}$ identically, and $\coth\alpha - 1 = 2/(e^{2\alpha}-1)$ yields~\eqref{eq:bound_2d}. For~(2)--(3), substituting $k = (Dx_*/C_\nu)^{1/\gamma}u$ yields $\int_0^U 2(\sqrt{u^{2\gamma}+1}-u^\gamma)\,\dd u \ge I_\gamma(\infty) - \frac{1}{(\gamma-1)U^{\gamma-1}}$ (using $\sqrt{u^{2\gamma}+1}-u^\gamma \le \frac{1}{2}u^{-\gamma}$ and integration by parts $I_\gamma(\infty) = \frac{2\gamma}{\gamma+1}\int_0^\infty (u^{2\gamma}+1)^{-1/2}\,\dd u = \frac{1}{\gamma+1}B(\frac{1}{2\gamma}, \frac{1}{2}-\frac{1}{2\gamma})$, giving $c_1(\infty) = \Gamma(1/4)^2/(3\sqrt{\pi})$ at $\gamma=2$). Rearranging gives $\frac{\sigma_{\mathrm{fluct}}}{(n-1)D} \ge B\,x_*^{1+1/\gamma} - A_{\Lambda,\gamma}\,x_*^2$ with $B := \frac{I_\gamma(\infty)}{\pi}(D/C_\nu)^{1/\gamma}$; maximizing over $x_* > 0$ at $x_* = [(\gamma+1)B/(2\gamma A_{\Lambda,\gamma})]^{\gamma/(\gamma-1)}$ yields~\eqref{eq:bound_powerlaw} and (at $\gamma=2$, restoring $M$)~\eqref{eq:bound_1d}, while $\gamma=1$ integrates identically to $d=2$ to yield~\eqref{eq:bound_1d_marginal}. For~(4), weighting Lemma~\ref{lem:waterfilling} by $w_\Lambda(\mathbf{k}) \ge e^{-1/2}$ on $0 < |\mathbf{k}| \le \Lambda$, dividing by $L^d$, extending the nonnegative left-hand sums to all $\mathbf{k} \in \frac{2\pi}{L}\Z^d$ using $w_\Lambda(\mathbf{k}) > 0$, and applying Parseval with $\hat{w}_\Lambda(\mathbf{r}) > 0$ (strictly positive on $\T_L^d$ by Poisson summation) together with $|X_i X_j| \le \frac{1}{2}(X_i^2 + X_j^2)$ yields the weighted master inequality $\frac{\overline{M}_\Lambda^{\perp,(N,h)}}{(n-1)m_{N,h}^2} + \frac{\sigma_{\mathbf{s},w_\Lambda}^{(N,h)}}{(n-1)Dx_*^2} \ge \frac{e^{-1/2}}{L^d}\sum_{0<|\mathbf{k}|\le\Lambda} \frac{2}{x_*^2}(\sqrt{x_{\mathbf{k}}^2+x_*^2}-x_{\mathbf{k}})$ (with $\overline{M}_\Lambda^{\perp,(N,h)} \le M_\Lambda(1-m_{N,h}^2)$ and $\sigma_{\mathbf{s},w_\Lambda}^{(N,h)} \le M_\Lambda\sigma_{\mathbf{s}}^{(N,h)}$ in the hard-core case); passing to $\limsup_{N\to\infty}$, $\limsup_{h\to 0^+}$, and $\varepsilon\to 0^+$ with the uniform bounds $(C_F, M_\Lambda)$ or $(C_F, \overline{M}_\Lambda^\perp)$ fixed prior to optimizing $x_*$ yields~\eqref{eq:bound_offlattice} and~\eqref{eq:bound_softcore}.
+\end{proof}
+
+\begin{corollary}[Asymptotic $\Z^2$ Watson Pre-Exponential Amplification and Variational Scale $L_*$]
+\label{cor:watson}
+Suppose $M=1$ and the directional force stiffness obeys the exact nearest-neighbor $\Z^2$ dispersion bound $K_\alpha^{(N,h)}(\mathbf{k}) \le \lambda(\mathbf{k}) := 2C_F(2 - \cos k_x - \cos k_y)$ for all $\mathbf{k} \in \BZ_L$ (as holds for nearest-neighbor exchange with $C_F = J$). Replacing the inscribed disk $|\mathbf{k}|\le\Lambda$ in~\eqref{eq:master_cont} by the full square Brillouin zone $(-\pi,\pi]^2$ with dispersion $\lambda(\mathbf{k})$ yields a tighter exact bound whose \emph{asymptotic} ($\alpha := \frac{4\pi C_F(1-m^2)}{(n-1)Dm^2} \to \infty$) amplification over the disk bound~\eqref{eq:bound_2d} is governed by the exact square-lattice Watson Green's-function constant:
+\begin{equation}
+\begin{aligned}
+\lim_{\alpha\to\infty}\frac{\sigma_{\Z^2}^{\mathrm{exact}}}{\sigma_{\mathrm{disk}}(\Lambda)} &= \left(\frac{32}{\Lambda^2}\right)^2 = \frac{1024}{\Lambda^4}, \\
+\sigma_{\mathrm{fluct}}^{\Z^2} &\ge \frac{512(n-1)C_F}{\pi}\exp\!\left(-\frac{8\pi C_F(1-m^2)}{(n-1)Dm^2}\right)\bigl[1 + O(\alpha e^{-\alpha})\bigr].
+\end{aligned}
+\label{eq:watson}
+\end{equation}
+Asymptotically as $\alpha\to\infty$, the exact $\Z^2$ bound is $1024/\pi^4 \approx 10.512366\times$ tighter than the inscribed disk ($\Lambda=\pi$)---and $64/\pi^2 \approx 6.484556\times$ tighter than the equal-area disk comparison integral ($\Lambda_{\mathrm{eq}} = 2\sqrt{\pi}$, outside the inscribed-disk theorem)---tapering smoothly at high order (e.g.\ $10.51\times$ at $m=0.50$, $6.47\times$ at $m=0.90$, $3.04\times$ at $m=0.95$ for $C_F=D=1, n=2$). Moreover, matching the disk optimum $C_F k_*^2/D = x_*$ to $\sigma_{\mathrm{fluct}} \sim \frac{(n-1)D^2}{8\pi C_F}x_*^2$ defines the characteristic variational matching length scale
+\begin{equation}
+L_* := \frac{2\pi}{k_*} = 2\pi\left(\frac{(n-1)C_F}{8\pi\,\sigma_{\mathrm{fluct}}}\right)^{1/4},
+\label{eq:Lstar}
+\end{equation}
+separating finite-box infrared truncation of the variational sum ($2\pi/L \gtrsim k_*$) from the macroscopic regime ($L \gg L_*$) where~\eqref{eq:bound_2d} controls~\eqref{eq:master_riemann} (a physical correlation crossover at the measured dissipation requires additional tightness assumptions).
+\end{corollary}
+
+\begin{proof}
+Using the exact $\Z^2$ Green's-function asymptotics
+\[
+\int_{[-\pi,\pi]^2}\frac{\dd^2 k}{(2\pi)^2}\,\frac{1}{\lambda(\mathbf{k})/C_F + \delta} = \frac{1}{4\pi}\ln\!\left(\frac{32}{\delta}\right) + O(\delta\ln\delta)
+\]
+together with the universal shift $\frac{1}{4\pi}\int_0^\infty [(u^2+1)^{-1/2}-(u+1)^{-1}]\,\dd u = \frac{1}{4\pi}\ln 2$ gives
+\[
+\frac{C_F}{D}\int_{[-\pi,\pi]^2}\frac{\dd^2 k}{(2\pi)^2}\,\frac{1}{\sqrt{(\lambda(\mathbf{k})/D)^2 + x_*^2}} = \frac{1}{4\pi}\ln\!\left(\frac{64 C_F}{D x_*}\right) + O(x_*\ln x_*),
+\]
+compared to $\frac{1}{4\pi}\ln(2C_F\Lambda^2/(Dx_*))$ on the disk. Multiplying the stationarity matching condition by $C_F/D$ and equating these expressions to $\frac{C_F}{D}\frac{1-m^2}{(n-1)m^2} = \frac{\alpha}{4\pi}$ yields $x_*^{\Z^2} = \frac{64 C_F}{D} e^{-\alpha}[1 + O(\alpha e^{-\alpha})]$ versus $x_*^{\mathrm{disk}} = \frac{2C_F\Lambda^2}{D}e^{-\alpha}[1 + O(e^{-2\alpha})]$, so $x_*^{\Z^2}/x_*^{\mathrm{disk}} \to 32/\Lambda^2$; squaring in $\sigma \sim \frac{(n-1)D^2}{8\pi C_F}x_*^2$ yields~\eqref{eq:watson} with relative correction $O(\alpha e^{-\alpha})$. Substituting $x_* = C_F k_*^2/D$ into $\sigma_{\mathrm{fluct}} \sim \frac{(n-1)D^2}{8\pi C_F}x_*^2 = \frac{(n-1)C_F}{8\pi}k_*^4$ gives $k_* = [8\pi\sigma_{\mathrm{fluct}}/((n-1)C_F)]^{1/4}$ and hence~\eqref{eq:Lstar}.
+\end{proof}
+
+\subsection{Conserved-Current No-Go, Zero-Sum Spectral Balance, and Asymptotic Factor-4 Attainment}
+
+\begin{theorem}[Conserved-Current No-Go Theorem under Short-Range Stiffness and White Noise]
+\label{thm:conserved_nogo}
+Consider a $d \le 2$ lattice $O(n)$ ($n \ge 2$) system with \emph{fixed finite (or uniformly bounded) layer multiplicity $M$} obeying~\eqref{eq:sde}--\eqref{eq:reg_hyp} with constant isotropic non-conserved white noise $D > 0$. Suppose there exist finite constants $C_F, C_v < \infty$ and $\Lambda_0 \in (0,\pi]$, uniform in $N$ and $h$, such that for all $0 < |\mathbf{k}| \le \Lambda_0$ and all $\alpha \in \{2,\dots,n\}$:
+\begin{equation}
+K_\alpha(\mathbf{k}) \le C_F |\mathbf{k}|^2 \qquad \text{and} \qquad S_{v,\alpha}(\mathbf{k}) \le C_v |\mathbf{k}|^2.
+\label{eq:conserved_hyp}
+\end{equation}
+(Whenever a scalar $O(2)$ angular current $v_j$---or more generally, for any $n \ge 2$, each Killing-projected scalar current $v_{j,\alpha} := \mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j$---admits a discrete bond-divergence representation $v_{j,\alpha} = \sum_{b\ni j} \nabla_b \mathcal{J}_{b,\alpha}$ with uniformly bounded bond-current power spectrum $S_{\mathcal{J},\alpha}(\mathbf{k}) \le C_b$, e.g.\ under summable bond-current correlations, the spectral bound $S_{v,\alpha}(\mathbf{k}) \le C_v|\mathbf{k}|^2$ holds even if total dissipation $\sigma_{\mathbf{s}}$ is arbitrarily large. For $n \ge 3$, conservation of ambient vector spin currents $\mathbf{v}_j = \sum_b \nabla_b\boldsymbol{\mathcal{J}}_b$ does not by itself imply $S_{v,\alpha}(\mathbf{k}) = O(|\mathbf{k}|^2)$, because the Killing vectors $\mathbf{e}_{j,\alpha}$ vary from site to site.) Then spontaneous continuous symmetry breaking is forbidden (without any sign assumption on $m_{N,h}$):
+\begin{equation}
+\limsup_{h\to 0^+}\limsup_{N\to\infty} |m_{N,h}| = 0.
+\label{eq:conserved_nogo}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Starting from the exact signed identity $D I_\alpha(\mathbf{k}) = K_\alpha(\mathbf{k}) + h m_{N,h} + P_\alpha(\mathbf{k})$ (Theorem~\ref{thm:master}(3)), applying $K_\alpha(\mathbf{k}) \le C_F|\mathbf{k}|^2$, $m_{N,h} \le 1$, and Young's inequality $P_\alpha(\mathbf{k}) \le \sqrt{S_{v,\alpha}(\mathbf{k}) I_\alpha(\mathbf{k})} \le \frac{D}{2} I_\alpha(\mathbf{k}) + \frac{C_v|\mathbf{k}|^2}{2D}$ gives
+\[
+I_\alpha(\mathbf{k}) \;\le\; C_{\mathrm{eff}}|\mathbf{k}|^2 + \frac{2h}{D}, \qquad C_{\mathrm{eff}} := \frac{C_v}{D^2} + \frac{2C_F}{D},
+\]
+valid for every real $m_{N,h} \in [-1,1]$. Combining the unconditional Cram\'er--Rao bound $m_{N,h}^2 \le \chi_\alpha(\mathbf{k}) I_\alpha(\mathbf{k})$ (Theorem~\ref{thm:master}(2)) with~\eqref{eq:parseval} (for uniform finite $M$) yields
+\[
+M\bigl(1 - m_{N,h}^2\bigr) \;\ge\; \frac{(n-1)\,m_{N,h}^2}{L^d}\sum_{\mathbf{k}\in\mathcal{K}_{\Lambda_0}(L)} \frac{1}{C_{\mathrm{eff}}|\mathbf{k}|^2 + 2h/D}.
+\]
+Taking $N\to\infty$ along a subsequence realizing $\bar{m}_|(h) := \limsup_{N\to\infty}|m_{N,h}|$ yields $M(1 - \bar{m}_|(h)^2) \ge (n-1)\bar{m}_|(h)^2 \int_{|\mathbf{k}|\le\Lambda_0} (C_{\mathrm{eff}}|\mathbf{k}|^2 + 2h/D)^{-1}\frac{\dd^d k}{(2\pi)^d}$, whose right-hand integral diverges as $h\to 0^+$ in $d\le 2$, forcing $\limsup_{h\to 0^+}\bar{m}_|(h) = 0$. (Fixing finite $M$---or a uniform packing budget off-lattice---is essential: letting $M(L)\to\infty$ with on-site mean-field interactions yields $K_\alpha = S_{v,\alpha} = 0$ yet finite mean-field order.)
+\end{proof}
+
+Theorem~\ref{thm:conserved_nogo} cleanly separates fixed-multiplicity conserved-current white-noise dynamics from conserved-noise~\cite{Ikeda2023,MaireKuroda2026} and non-Markovian~\cite{Diessel2025} escape mechanisms: conserved noise $D(\mathbf{k}) \propto |\mathbf{k}|^2$ cancels the $|\mathbf{k}|^2$ stiffness directly in $K(\mathbf{k})/D(\mathbf{k}) = O(1)$, whereas under isotropic white noise $D > 0$, fixed finite $M$, and uniform quadratic stiffness, any Markovian lattice system sustaining 2D continuous long-range order must violate the uniform $O(|\mathbf{k}|^2)$ current-spectrum bound $S_{v,\alpha}(\mathbf{k}) \le C_v|\mathbf{k}|^2$ (either through non-conserved currents or through conserved bond currents whose bond-current spectrum diverges in the infrared).
+
+\begin{theorem}[Zero-Sum Spectral Stabilization Balance and Off-Lattice Information Flow]
+\label{thm:infoflow}
+For $n = 2$ (angles $\theta_j \in \T$):
+\begin{enumerate}
+\item On any \emph{single-layer ($M=1$)} autonomous fixed lattice ($\sum_j \partial_{\theta_j} J_j^\theta \equiv 0$, $N = L^d$), the Fourier transform on $\BZ_L$ is complete and the mode stabilization power $P(\mathbf{k}) = -\operatorname{Re}\E_\pi[V_{\mathbf{k}} S_{-\mathbf{k}}]$ obeys the exact zero-sum spectral balance
+\begin{equation}
+\frac{1}{N}\sum_{\mathbf{k}\in\BZ_L} P(\mathbf{k}) = -\frac{1}{N}\sum_{j=1}^N \E_\pi[v_j\,\partial_{\theta_j}\ln\pi] \equiv 0.
+\label{eq:uv_ir}
+\end{equation}
+For general $M$-layer lattices ($N = M L^d$), the same zero-sum identity holds over any complete orthonormal basis resolving both spatial wavevector $\mathbf{k}\in\BZ_L$ and layer index $a \in \{1,\dots,M\}$ ($\frac{1}{N}\sum_{a=1}^M\sum_{\mathbf{k}\in\BZ_L} P_a(\mathbf{k}) = -\frac{1}{N}\sum_{x,a}\E_\pi[v_{x,a}\partial_{\theta_{x,a}}\ln\pi] = 0$), whereas summing only the layer-averaged spatial mode introduces cross-layer contractions $-\frac{1}{MN}\sum_{x,a,b}\E_\pi[v_{x,a}\partial_{\theta_{x,b}}\ln\pi]$ that need not cancel individually. Thus autonomous fixed-lattice currents cannot generate net orientational cooling across all spin modes: positive stabilization power ($P > 0$) on a subset of modes must be balanced by equal destabilizing power ($P < 0$) on other modes.
+\item In any coupled off-lattice $(\boldsymbol{\theta},\mathbf{r})$ Langevin fluid ($\sum_j \partial_{\theta_j} J_j^\theta + \nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}} = 0$) satisfying positional regularity and integrability $\mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\pi,\; (\ln\pi)\,\nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}} \in L^1(\Omega\times\T^N)$, marginal integrability $\overline{\mathbf{J}}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln p_{\mathbf{r}} \in L^1(\Omega)$ (where $p_{\mathbf{r}} := \int \pi\,\dd\boldsymbol{\theta}$ and $\overline{\mathbf{J}}^{\mathbf{r}} := \int \mathbf{J}^{\mathbf{r}}\,\dd\boldsymbol{\theta}$ satisfy $\nabla_{\mathbf{r}}\cdot\overline{\mathbf{J}}^{\mathbf{r}} = 0$), and---on hard-core domains $\Omega_{\mathrm{hc}}$---the pointwise reflecting no-flux boundary condition $\hat{\mathbf{n}}\cdot\mathbf{J}^{\mathbf{r}} = 0$ on $\partial\Omega_{\mathrm{hc}}$ (with sufficient boundary regularity so that both $\int_{\partial\Omega_{\mathrm{hc}}}(\ln\pi)\,\hat{\mathbf{n}}\cdot\mathbf{J}^{\mathbf{r}}\,\dd S = 0$ and $\int_{\partial\Omega_{\mathrm{hc}}}(\ln p_{\mathbf{r}})\,\hat{\mathbf{n}}\cdot\overline{\mathbf{J}}^{\mathbf{r}}\,\dd S = 0$), the real-space sum equals the positional contribution to the mutual-information rate~\cite{HorowitzEsposito2014}:
+\begin{equation}
+-\frac{1}{N}\sum_{j=1}^N \E_\pi[v_j\,\partial_{\theta_j}\ln\pi] = \dot{I}_{\mathbf{r}\to\theta} := +\frac{1}{N}\int \mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\pi\,\dd\boldsymbol{\theta}\,\dd\mathbf{r} = \frac{1}{N}\int \mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\!\left(\frac{\pi}{p_{\mathbf{r}} p_{\boldsymbol{\theta}}}\right)\dd\boldsymbol{\theta}\,\dd\mathbf{r}
+\label{eq:infoflow}
+\end{equation}
+(under the convention of~\cite{HorowitzEsposito2014}, $\dot{I}_{\mathbf{r}\to\theta} > 0$ means positional dynamics increase information about orientations, compensating orientational entropy production), and the Stratonovich angular medium entropy production rate $\dot{s}_\theta := \frac{1}{ND}\sum_j \E_\pi[(F_j - h\sin\theta_j)\circ\dot{\theta}_j]$ obeys the exact balance
+\begin{equation}
+\dot{s}_\theta = \sigma_\theta - \dot{I}_{\mathbf{r}\to\theta}, \qquad \sigma_\theta \ge 0.
+\label{eq:maxwell_demon}
+\end{equation}
+Consequently, observing negative angular medium entropy production ($\dot{s}_\theta < 0$) rigorously certifies $\dot{I}_{\mathbf{r}\to\theta} = \sigma_\theta - \dot{s}_\theta > \sigma_\theta \ge 0$ (whereas a positive $\dot{s}_\theta > 0$ does not alone fix the sign of $\dot{I}_{\mathbf{r}\to\theta}$); for any positive block-diagonal translational diffusivity $D_{\mathbf{r}} > 0$, $\dot{s}_{\mathbf{r}} = \sigma_{\mathbf{r}} + \dot{I}_{\mathbf{r}\to\theta}$ so that $\dot{s}_\theta + \dot{s}_{\mathbf{r}} = \sigma_{\mathrm{tot}} \ge 0$ (while~\eqref{eq:maxwell_demon} itself holds even at $D_{\mathbf{r}} = 0$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Integration by parts in $\boldsymbol{\theta}$ gives $-\frac{1}{N}\sum_j \E_\pi[v_j\partial_{\theta_j}\ln\pi] = \frac{1}{N}\int (\ln\pi)\sum_j \partial_{\theta_j} J_j^\theta$, which vanishes on an autonomous fixed lattice (giving~\eqref{eq:uv_ir} by Parseval completeness for $M=1$ or a complete layer-resolved basis) and equals $-\frac{1}{N}\int(\ln\pi)(\nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}}) = \frac{1}{N}\int\mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\pi = \dot{I}_{\mathbf{r}\to\theta}$ off-lattice under the stated integrability and pointwise reflecting no-flux hypotheses (since $\nabla_{\mathbf{r}}\cdot\overline{\mathbf{J}}^{\mathbf{r}}=0$ and $\hat{\mathbf{n}}\cdot\overline{\mathbf{J}}^{\mathbf{r}}=0$ on $\partial\Omega_{\mathrm{hc}}$ annihilate the marginal-score difference $-\frac{1}{N}\int \overline{\mathbf{J}}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln p_{\mathbf{r}} = 0$). Equation~\eqref{eq:maxwell_demon} follows upon averaging over $j = 1,\dots,N$: $\frac{1}{N}\sum_{j=1}^N \E_\pi[(F_j - h\sin\theta_j)\circ\dot{\theta}_j] = \frac{1}{N}\sum_{j=1}^N \E_\pi[(D\partial_{\theta_j}\ln\pi + v_j)v_j] = D(\sigma_\theta - \dot{I}_{\mathbf{r}\to\theta})$.
+\end{proof}
+
+We note that the real-space zero-trace current--score identity and bipartite information-flow decomposition in Theorem~\ref{thm:infoflow} build directly on established stochastic-thermodynamic frameworks---specifically the bipartite information-flow balance of Horowitz and Esposito~\cite{HorowitzEsposito2014} and the stationary zero-trace current--score (learning-rate) matrix of Matsumoto, Sasa, and Dechant~\cite{MatsumotoSasaDechant2025}; our contribution here is linking those identities explicitly to the Fourier Goldstone stabilization spectrum $P(\mathbf{k})$ entering Theorem~\ref{thm:master}.
+
+\begin{theorem}[Asymptotic Factor-4 Attainment and NRXY Goldstone Enhancement]
+\label{thm:saturation}
+\leavevmode
+\begin{enumerate}
+\item For any mode stiffness $a > 0$, noise $D > 0$, and target suppressed Goldstone variance $\chi \in (0, D/a)$ (with $R := a\chi/D \in (0,1)$ and $c := D/\chi - a > 0$), our quadratic bound~\eqref{eq:quad_I} requires $S_v^{\mathrm{bound}}(\chi) = D^2(\chi^{-1/2} - (a/D)\chi^{1/2})^2$. The minimal two-mode linear nonreciprocal Gaussian system
+\[
+\dd\begin{pmatrix}\phi \\ \psi\end{pmatrix} = -\begin{pmatrix}a & -g\\ e & b\end{pmatrix}\begin{pmatrix}\phi \\ \psi\end{pmatrix}\dd t + \begin{pmatrix}\sqrt{2D} & 0\\ 0 & \sqrt{2D_\psi}\end{pmatrix}\dd\mathbf{W}
+\]
+achieves exact minimum current variance $S_v^{\mathrm{2\text{-}mode,min}} = 4Dc$, constructively realized for every $b > 2c$, $g > 0$ by $e = \frac{c}{g\chi}(2D+b\chi) > 0$ and $D_\psi = \frac{cD(b-2c)}{g^2} > 0$, yielding the exact ratio
+\begin{equation}
+\frac{S_v^{\mathrm{bound}}(\chi)}{S_v^{\mathrm{2\text{-}mode,min}}(\chi)} = \frac{1 - R}{4} \;\xrightarrow{\;R\to 0^+\;}\; \frac{1}{4}, \qquad \frac{S_v^{\mathrm{2\text{-}mode,min}}(\chi)}{S_v^{\mathrm{bound}}(\chi)} = \frac{4}{1 - R}.
+\label{eq:factor4}
+\end{equation}
+Thus this linear auxiliary-variable construction attains the quadratic lower bound \emph{asymptotically} within an exact factor of $4$ in the strong-suppression limit $R \to 0^+$ (while costing $4/(1-R)$, e.g.\ $8\times$ at $R=1/2$, as $R\to 1^-$).
+\item Conversely, in an aligned two-layer nonreciprocal $XY$ lattice with intra-layer stiffness $J$, reciprocal inter-layer coupling $\gamma > 0$, and antagonistic nonreciprocal coupling $\pm\alpha$, the linearized symmetric/antisymmetric drift matrix is upper-triangular, $A(\mathbf{k}) = \begin{pmatrix}\lambda_{\mathbf{k}} & 2\alpha\\ 0 & \lambda_{\mathbf{k}}+2\gamma\end{pmatrix}$, whose exact Lyapunov covariance exhibits infrared Goldstone \emph{enhancement}:
+\begin{equation}
+\Sigma_{++}(\mathbf{k}) = \frac{D}{\lambda_{\mathbf{k}}}\left(1 + \frac{2\alpha^2}{(\lambda_{\mathbf{k}}+\gamma)(\lambda_{\mathbf{k}}+2\gamma)}\right) \;\underset{\mathbf{k}\to\mathbf{0}}{\sim}\; \frac{D(1 + \alpha^2/\gamma^2)}{J|\mathbf{k}|^2}.
+\label{eq:nrxy_enhance}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+In~(1), let the stationary covariance matrix be $\Sigma = \begin{pmatrix}\chi & \rho\\ \rho & \nu\end{pmatrix} \succ 0$ solving $A\Sigma + \Sigma A^\top = \mathrm{diag}(2D, 2D_\psi)$, and set $Z := g^2\nu - c^2\chi > 0$. Decomposing $\psi = (\rho/\chi)\phi + \tilde{\psi}$ ($\tilde{\psi}\perp\phi$, $\E[\tilde{\psi}^2] = Z/g^2$) eliminates the $\phi$-component of $v_\phi$ identically and yields $S_v^{\mathrm{2\text{-}mode}} = (\sqrt{Z} + Dc/\sqrt{Z})^2 \ge 4Dc$, with equality at $Z = Dc$ realized by the stated $(e, D_\psi)$ (consistent with the conditional-information Gaussian trade-off $S_v \ge (DI - a)^2/(I - \chi^{-1}) \ge 4Dc$ of~\cite{MatsumotoSasaDechant2025}, Appendix~E, while here providing an explicit two-mode parametrization and direct comparison to our susceptibility-only ceiling). Part~(2) follows directly by solving $A(\mathbf{k})\Sigma(\mathbf{k}) + \Sigma(\mathbf{k})A(\mathbf{k})^\top = 2D\,\mathbf{I}_2$.
+\end{proof}
+
+\begin{remark}[Zero-Field Rotated-Frame Observables Versus Field-Pinned Lab-Frame Observables]
+\label{rem:rotated}
+For $n=2$ at $h=0$, measuring transverse fluctuations in the instantaneous heading frame $\hat{\Phi} := \operatorname{atan2}(M_y, M_x)$ introduces frame-rotation derivatives $\partial_{\theta_\ell}\hat{\Phi} = \cos(\theta_\ell-\hat{\Phi})/(N|\mathbf{M}|)$ and potential nodal-set subtleties at $|\mathbf{M}| = 0$ (for example, a codimension-$1$ jump discontinuity in the two-spin case, whereas for $N \ge 3$ regular codimension-$2$ nodal sets require separate local-integrability verification near $|\mathbf{M}| = 0$). To apply Theorem~\ref{thm:master} verbatim with zero frame-rotation or nodal-set terms, our quantitative susceptibility checks below use explicit field-pinned ($h > 0$) laboratory-frame observables.
+\end{remark}
+
+\section{Spectral Fokker--Planck PDE, Watson Constant, and Factor-4 Benchmarks}
+
+Before turning to stochastic sampling, we solved the stationary Fokker--Planck PDE~\eqref{eq:fp} on a driven three-spin nonreciprocal $O(2)$ ring (field-inclusive angular drift $F_j^{(h)} = -J_+\sin(\theta_j-\theta_{j+1}) - J_-\sin(\theta_j-\theta_{j-1}) - h\sin\theta_j$, $D=1.0$, $h=0.3$) on $\T^3$ using a matrix-free 3D Fourier-spectral GMRES solver with exact diagonal Laplacian preconditioning ($N_g=31$ grid points per angle, $29{,}791$ modes), independently cross-checked against a sixth-order real-space finite-difference sparse LU solver ($18^3$ grid). At $N_g=31$, the numerical discrete collocation residual (unit-sum grid mass normalization) and current divergence reach $1.4\times 10^{-16}\text{--}7.8\times 10^{-16}$; evaluating the zero-padded Fourier interpolant on a $47^3$ dealiased grid yields a numerical padded PDE residual (mean-one density normalization; a grid diagnostic rather than a rigorous continuum error enclosure) of $2.4\times 10^{-11}\text{--}1.5\times 10^{-10}$, and a relative stationary-density error against the analytical equilibrium Gibbs distribution of $3.5\times 10^{-14}$. As summarized in Table~\ref{tab:exact_fp}, the Stratonovich entropy-production identity holds within $\le 1.9\times 10^{-15}$ and the single-layer zero-sum spectral balance~\eqref{eq:uv_ir} holds with mean residual $|\frac{1}{3}\sum_{k=0}^2 P(k)| \le 1.7\times 10^{-15}$ (unnormalized sum $|\sum_{k=0}^2 P(k)| \le 5.1\times 10^{-15}$) while exhibiting explicit nonzero mode-by-mode compensation ($P(0) < 0$ balanced by $P(1)=P(2)=-\frac{1}{2}P(0) > 0$).
+
+\begin{table}[t]
+\centering
+\caption{High-precision spectral Fokker--Planck PDE benchmarks on a driven 3-spin nonreciprocal $O(2)$ ring ($N_g=31$, $D=1.0$, $h=0.3$; $47^3$ padded grid residual $\le 1.5\times 10^{-10}$ in mean-one normalization; equilibrium Gibbs density relative error $3.5\times 10^{-14}$). Every regime satisfies discrete current conservation ($\le 7.8\times 10^{-16}$), the Stratonovich EPR identity ($\le 1.9\times 10^{-15}$), and the zero-sum spectral balance with mean residual $|\frac{1}{3}\sum_{k=0}^2 P(k)| \le 1.7\times 10^{-15}$ (unnormalized sum $\le 5.1\times 10^{-15}$), with zero Cram\'er--Rao or quadratic bound violations ($[P(0), P(1), P(2)]$ displayed to 6 decimals; slight last-digit rounding in Moderate reflects exact values $-0.000465485$ vs.\ $+0.000232743$).}
+\label{tab:exact_fp}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime $(J_+, J_-)$ & Padded $\|\mathcal{L}\pi\|_\infty$ & $m$ & $\sigma$ & $\sigma_{k=0}$ & $\sigma_{\mathrm{fluct}}$ & $|\frac{1}{3}\sum_k P(k)|$ & $[P(0), P(1), P(2)]$ \\
+\midrule
+Equilibrium $(0.8, 0.8)$ & $1.5\times 10^{-10}$ & $0.27721$ & $0.00000$ & $0.00000$ & $0.00000$ & $8.7\times 10^{-19}$ & $[0.000000,\; 0.000000,\; 0.000000]$ \\
+Moderate $(1.2, 0.4)$ & $1.3\times 10^{-10}$ & $0.27564$ & $0.09024$ & $0.02755$ & $0.06269$ & $1.3\times 10^{-15}$ & $[-0.000465,\; +0.000233,\; +0.000233]$ \\
+Strong $(1.5, 0.1)$ & $1.3\times 10^{-10}$ & $0.27270$ & $0.27653$ & $0.08456$ & $0.19197$ & $1.7\times 10^{-15}$ & $[-0.001320,\; +0.000660,\; +0.000660]$ \\
+Antagonistic $(1.2, -0.4)$ & $2.4\times 10^{-11}$ & $0.20572$ & $0.48748$ & $0.23768$ & $0.24980$ & $1.2\times 10^{-15}$ & $[-0.001998,\; +0.000999,\; +0.000999]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Independent numerical quadrature further confirmed Corollary~\ref{cor:watson} to 13 digits: comparing 2D polar-hyperbolic quadrature on $[0,\pi]^2$ against an independent 1D complete-elliptic-integral density-of-states formulation ($\rho_{\Z^2}(\lambda) = \frac{1}{2\pi^2}K(\lambda(8-\lambda)/16)$) agreed to relative error $1.9\times 10^{-13}$ across $m \in [0.5, 0.95]$ and reproduced $\sigma_{\Z^2}^{\mathrm{exact}}/\sigma_{\mathrm{disk}}(\pi) = 10.5123658288$ versus $1024/\pi^4 = 10.5123658288$ at $m=0.50$. For Theorem~\ref{thm:saturation}(1), a 400-point numerical parameter scan in \texttt{sims/exact\_fp\_and\_saturation.py} (plotted as discrete markers in Fig.~\ref{fig:fig1}b) approached the exact minimum $S_v^{\mathrm{2\text{-}mode,min}} = 4Dc$ within relative error $4.4\times 10^{-8}$ (reaching $S_v^{\mathrm{bound}}/S_v^{\mathrm{2\text{-}mode}} = 0.249975$ at $R=10^{-4}$), while direct continuous-Lyapunov evaluation of the closed-form construction~\eqref{eq:factor4} matched $4Dc$ within relative error $5.5\times 10^{-16}$ across $R \in [10^{-4}, 0.5]$; $5\times 10^4$ random tangent tests per dimension verified~\eqref{eq:killing_norm} within $7.1\times 10^{-15}$ (and $1.1\times 10^{-14}$ under the independent PRNG stream in \texttt{verification/independent\_verify\_suite5.py}) for $n \in \{2,3,4,5,10\}$ (Fig.~\ref{fig:fig1}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig1_bounds_and_saturation.pdf}
+\caption{\textbf{Exact thermodynamic lower bounds, asymptotic Watson lattice amplification, and asymptotic Factor-4 attainment.} (a) Universal 2D closed-form entropy-production lower bounds~\eqref{eq:bound_2d} for single-layer $O(n)$ spins ($n=2,3,4$; $C_F=D=1$, $\Lambda=\pi$) alongside the exact $\Z^2$ Brillouin-zone water-filling curve (Corollary~\ref{cor:watson}), showing exponential amplification with Goldstone multiplicity $n-1$ and the asymptotic $1024/\pi^4 \approx 10.5124\times$ square-lattice tightening as $\alpha\to\infty$ (tapering smoothly at finite large $m$: $10.51\times$ at $m=0.50$, $6.47\times$ at $m=0.90$, $3.04\times$ at $m=0.95$). (b) Constructive two-mode linear nonreciprocal Gaussian attainment (Theorem~\ref{thm:saturation}; orange curve analytical susceptibility-only ratio $S_v^{\mathrm{bound}}(\chi)/S_v^{\mathrm{2\text{-}mode,min}} = (1-R)/4$, orange markers 400-point numerical scan; blue squares compare the sharper joint-score Fisher-information bound $S_v^{\mathrm{bound}}(I_0)/S_v^{\mathrm{2\text{-}mode,min}} \to 1/2$) approaching $1/4$ asymptotically as $R = a\chi/D \to 0^+$, with inset showing 3-spin Fokker--Planck mode stabilization balance ($P(0) < 0$ vs.\ $P(1)+P(2) > 0$, mean residual $|\frac{1}{3}\sum_k P(k)| \le 1.7\times 10^{-15}$, unnormalized sum $\le 5.1\times 10^{-15}$).}
+\label{fig:fig1}
+\end{figure}
+
+\section{Double-Precision GPU Langevin Simulations and Illustrative Benchmarks}
+
+To complement the exact proofs with high-dimensional nonlinear many-body dynamics, we executed four double-precision (\texttt{float64}) GPU simulation suites. On lattices we run $50/50$ dual cold-start and hot-start replica ensembles and report the cold-vs-hot $z$-score $z_{\mathrm{c/h}} := |m_{\mathrm{cold}} - m_{\mathrm{hot}}|/\sqrt{\mathrm{SEM}_{\mathrm{cold}}^2 + \mathrm{SEM}_{\mathrm{hot}}^2}$ for every regime (noting that small $z_{\mathrm{c/h}}$ tests initial-condition agreement of $m$ rather than certifying full joint-measure stationarity, and identifying large-$L$ runs with $z_{\mathrm{c/h}} > 2$). Where we test Theorem~\ref{thm:master} directly on equilibrium controls, we use explicit field-pinned ($h > 0$) laboratory-frame observables ($m_{N,h} = \E[\frac{1}{N}\sum_j \cos\theta_j]$, $\chi_{\mathrm{lab}}(\mathbf{k}) = \E[|N^{-1/2}\sum_j e^{\ii\mathbf{k}\cdot\mathbf{r}_j}\sin\theta_j|^2]$). By contrast, whenever we compare finite-$(L, h)$ driven lattice measurements against the asymptotic thermodynamic-limit ($N\to\infty, h\to 0^+$) closed-form formulas~\eqref{eq:bound_2d} and~\eqref{eq:bound_1d} (using mean per-layer magnitudes at $h=0$ and finite-window medium entropy-flow divergence estimators $\dot{s}_{\mathrm{med}}$, which equal stationary current-square dissipation $\sigma_{\mathrm{tot}}$ only under stationarity since $\sigma(t) = \dot{s}_{\mathrm{med}}(t) + \frac{1}{N}\frac{\dd S_{\mathrm{sys}}}{\dd t}$), those evaluations serve as \emph{illustrative finite-volume benchmarks conditional on stationarity} rather than direct finite-$(N,h)$ proofs of Theorem~\ref{thm:bounds} (since at finite $L$ and $h > 0$, even equilibrium Gibbs states have $m_{N,h} > 0$ with $\sigma = 0$).
+
+\subsection{Qualitative Conserved-Torque Test Versus Additive Conserved Noise (Theorem~\ref{thm:conserved_nogo})}
+\label{sec:conserved}
+
+On 2D square $XY$ lattices ($L = 16, 32, 48, 64$, $J=1.0$, $D=0.8$, $B=24$ replicas split $12$ cold / $12$ hot), we performed a qualitative empirical contrast motivated by Theorem~\ref{thm:conserved_nogo} using a bond-conserved nonreciprocal curl torque $F^{\mathrm{cons}}_i$ constructed from antisymmetric bond currents obeying the exact Fourier divergence identity $F_{\mathbf{k}}^{\mathrm{cons}} = (1-e^{-\ii k_x})T_{x,\mathbf{k}} + (1-e^{-\ii k_y})T_{y,\mathbf{k}}$ in the simulation FFT convention ($e^{-\ii\mathbf{k}\cdot\mathbf{r}}$; or $1-e^{+\ii k_\mu}$ under the $e^{+\ii\mathbf{k}\cdot\mathbf{r}}$ convention of~\eqref{eq:fourier_obs}, leaving spectral magnitudes identical; this yields uniform $O(|\mathbf{k}|)$ infrared scaling whenever the bond-current spectrum is uniformly bounded, and is verified directly in \texttt{verify\_all.py} for exact total-torque conservation to $<10^{-13}$ and analytical-vs.-FD diagonal divergence to $<10^{-7}$). Proving $S_v(\mathbf{k}) \le C_v|\mathbf{k}|^2$ for the stationary probability current $v_i = F_i^{(h)} - D\partial_{\theta_i}\ln\pi$ remains distinct from torque conservation; nonetheless, under white noise $D=0.8$ ($T_{\mathrm{eq}} = 500$, $T_{\mathrm{meas}}=250$, uniform random hot starts), ramping $\kappa = 0 \to 1.5 \to 3.0$ injects large finite-window medium entropy-flow rates (measured via the divergence estimator $\dot{s}_{\mathrm{med}}$, equal to stationary $\sigma$ under stationarity: $\dot{s}_{\mathrm{med}} = +2.185 \pm 0.001$ and $+8.777 \pm 0.002$ per spin at $L=64, h=0.02$; $z_{\mathrm{c/h}} \le 0.95$ at $L=64, h=0.02$; across all 12 $h=0.02$ rows $z_{\mathrm{c/h}} \le 2.45$, occurring at $L=48, \kappa=1.5$ ($2.443$); across all 24 rows including $h=0$, max $z_{\mathrm{c/h}} = 3.05$ at $L=64, h=0, \kappa=0$). In the field-pinned $h=0.02$ series (Table~\ref{tab:conserved}, Fig.~\ref{fig:fig2}), $m_{\mathrm{lab}}(L)$ stays strictly below equilibrium ($0.7238 \to 0.7125 \to 0.6725$ at $L=64$) while lab-frame $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ grows sharply with $L$ ($3.10 \to 21.66$ at $\kappa=3.0$); in the zero-field ($h=0$) diagnostic runs, the rotated-frame susceptibility $\tilde{\chi}(\mathbf{k}_1)$ (using $\sin(\theta_j - \hat{\Phi})$, distinct from lab-frame $\chi_{\mathrm{lab}}$ per Remark~\ref{rem:rotated}) likewise grows sharply ($3.95 \to 44.25 \pm 2.89$ at $\kappa=3.0$, while the finite-size rotated magnitude at $L=64$ is $0.596, 0.658, 0.612$ for $\kappa=0, 1.5, 3.0$).
+
+In sharp contrast, replacing white noise by \emph{additive} conserved bond noise $D(\mathbf{k}) = 2D_0(2-\cos k_x - \cos k_y) \propto |\mathbf{k}|^2$ ($T_{\mathrm{eq}} = 400$, $T_{\mathrm{meas}} = 200$, comparing ordered $\pm 0.08\;\mathrm{rad}$ versus moderately disordered Gaussian $\pm 0.80\;\mathrm{rad}$ initializations so spin-wave relaxation is probed without frozen vortex transients) suppresses infrared Goldstone fluctuations dramatically: across $L = 16 \to 64$ ($z_{\mathrm{c/h}} \le 0.86$ at $L=64, h=0.02$; max $z_{\mathrm{c/h}} = 1.65$ across $h=0.02$ and $2.41$ across all 24 rows including $h=0$), $m_{\mathrm{lab}}(L)$ stays flat ($0.95783 \to 0.95772$ at $D_0=0.08, h=0.02$) and the direction-averaged lowest-mode susceptibility $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ (averaged over $(2\pi/L,0)$ and $(0,2\pi/L)$) drops to $0.0235 \pm 0.0012$---up to $923\times$ smaller than the white-noise curl-torque model at $L=64, \kappa=3.0$ (spanning $169\times$ to $923\times$ across the nine displayed $L=64$ comparisons, and $20\times$ to $923\times$ across all displayed $L=16\text{--}64$ comparisons). At fixed $h=0.02$ and $L=64$, ordinary linear spin-wave theory already predicts $\chi(\mathbf{k}_1) \simeq D_0\lambda(\mathbf{k}_1)/(J\lambda(\mathbf{k}_1)+h) \approx 0.0260$ at $D_0=0.08$ (close to the measured $0.0235$), so these field-pinned data reflect direct conserved-noise spin-wave damping rather than independently identifying the zero-field algebraic exponent or rare-winding mechanism analyzed by Maire and Kuroda~\cite{MaireKuroda2026} (who further show that modified multiplicative conserved noise can stabilize true 2D long-range order).
+
+\begin{table}[t]
+\centering
+\caption{Dual-start comparison ($L=16\text{--}64$, $J=1.0$, $h=0.02$) of bond-conserved nonreciprocal curl torque under white noise ($D=0.8$, $T_{\mathrm{eq}}=500$, cold vs.\ uniform-hot starts; $z_{\mathrm{c/h}} \le 0.95$ at $L=64$, max $2.45$ across $L=16\text{--}64$; $\dot{s}_{\mathrm{med}}$ denotes the finite-window medium-entropy divergence estimator, equal to stationary $\sigma$ under stationarity) versus additive conserved bond noise ($D(\mathbf{k})\propto |\mathbf{k}|^2$, $T_{\mathrm{eq}}=400$, $\pm 0.08$ vs.\ $\pm 0.80\;\mathrm{rad}$ starts; $z_{\mathrm{c/h}} \le 0.86$ at $L=64$, max $1.65$ across $L=16\text{--}64$).}
+\label{tab:conserved}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & \multicolumn{3}{c}{$L = 16$} & \multicolumn{4}{c}{$L = 64$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+Model / Drive ($h=0.02$) & $m_{\mathrm{lab}}$ & $\dot{s}_{\mathrm{med}}$ & $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ & $m_{\mathrm{lab}}$ & $z_{\mathrm{c/h}}$ & $\dot{s}_{\mathrm{med}}$ & $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ \\
+\midrule
+White noise, $\kappa = 0.0$ (Eq.) & $0.6864 \pm 0.0115$ & $+0.0005 \pm 0.0018$ & $3.06 \pm 0.10$ & $0.7238 \pm 0.0012$ & $0.23$ & $-0.0004 \pm 0.0005$ & $18.67 \pm 0.84$ \\
+White noise, $\kappa = 1.5$ (Curl) & $0.6736 \pm 0.0107$ & $+2.1849 \pm 0.0038$ & $3.17 \pm 0.11$ & $0.7125 \pm 0.0013$ & $0.14$ & $+2.1845 \pm 0.0008$ & $20.50 \pm 1.18$ \\
+White noise, $\kappa = 3.0$ (Curl) & $0.5986 \pm 0.0313$ & $+8.7720 \pm 0.0078$ & $3.10 \pm 0.13$ & $0.6725 \pm 0.0018$ & $0.95$ & $+8.7768 \pm 0.0018$ & $21.66 \pm 1.11$ \\
+\midrule
+Additive cons.\ noise, $D_0=0.08$ & $0.95783 \pm 3.9\times 10^{-5}$ & --- & $0.072 \pm 0.002$ & $0.95772 \pm 1.5\times 10^{-5}$ & $0.09$ & --- & $0.0235 \pm 0.0012$ \\
+Additive cons.\ noise, $D_0=0.12$ & $0.93399 \pm 6.5\times 10^{-5}$ & --- & $0.100 \pm 0.002$ & $0.93379 \pm 1.9\times 10^{-5}$ & $0.80$ & --- & $0.0366 \pm 0.0021$ \\
+Additive cons.\ noise, $D_0=0.16$ & $0.90669 \pm 1.3\times 10^{-4}$ & --- & $0.154 \pm 0.004$ & $0.90651 \pm 2.7\times 10^{-5}$ & $0.86$ & --- & $0.1107 \pm 0.0065$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig2_conserved_current_vs_noise.pdf}
+\caption{\textbf{Dual-start contrast ($L=16\text{--}64$, $h=0.02$) between bond-conserved curl torque under white noise ($T_{\mathrm{eq}}=500$, $z_{\mathrm{c/h}} \le 2.45$, $\le 0.95$ at $L=64$) and additive conserved bond noise ($T_{\mathrm{eq}}=400$, $\pm 0.08$ vs.\ $\pm 0.80\;\mathrm{rad}$ starts, $z_{\mathrm{c/h}} \le 1.65$, $\le 0.86$ at $L=64$).} (a) Lab-frame magnetization $m_{\mathrm{lab}}(L)$ under white-noise curl drive ($\kappa=0, 1.5, 3.0$; finite-window medium-flow estimator $\dot{s}_{\mathrm{med}}$ up to $+8.78$) stays below equilibrium, whereas additive conserved bond noise ($D_0=0.08, 0.12, 0.16$) maintains flat finite-size plateaus. (b) Direction-averaged lowest-mode susceptibility $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ grows strongly with $L$ under white-noise curl drive while remaining strongly suppressed ($\chi_{\mathrm{lab}}(\mathbf{k}_1) \le 0.154$, up to $923\times$ smaller at $L=64$) under additive conserved noise.}
+\label{fig:fig2}
+\end{figure}
+
+\subsection{Field-Pinned (\texorpdfstring{$h > 0$}{h > 0}) 2D Active Flocking: Finite-Time Ordered-Branch Observations}
+
+To illustrate the field-pinned lab-frame observables of Theorem~\ref{thm:master} (Remark~\ref{rem:rotated}) in off-lattice active matter, we simulated continuous-time 2D off-lattice active aligning particles with smooth short-range symmetric metric alignment ($w_a(r) = (1 - r^2/R_{\mathrm{align}}^2)^2$, $\gamma=2.0$, $R_{\mathrm{align}}=1.5$) and soft-core repulsion ($k_{\mathrm{rep}}=4.0$, $R_{\mathrm{rep}}=0.6$; standalone NumPy reproduction of the sorted-cell-bucket production kernel verified against matched $O(N^2)$ brute force in \texttt{verify\_all.py} to $<10^{-14}$; unit density $\rho=1$, $D_\theta = D_r = 0.15$, $\Delta t = 0.002$) under explicit external pinning fields $h \in \{0.002, 0.005\}$, measuring lab-frame $m_{\mathrm{lab}} = \E[\frac{1}{N}\sum_j\cos\theta_j]$ and $\chi_{\mathrm{lab}}(\mathbf{k}) = \E[|N^{-1/2}\sum_j e^{\ii\mathbf{k}\cdot\mathbf{r}_j}\sin\theta_j|^2]$ across eight selected low-wavevector modes $\{(1,0),(0,1),(1,1),(1,-1),(2,0),(0,2),(2,1),(3,0)\}\cdot (2\pi/L)$ (Table~\ref{tab:vicsek}, Fig.~\ref{fig:fig3}).
+
+To avoid finite-$\Delta t$ midpoint-product bias in dense clusters, we computed the angular medium entropy-flow rate via the exact continuous-time divergence estimator $\dot{s}_\theta^{\mathrm{med}} = \frac{1}{ND_\theta}\sum_i\E[F_{\theta,i}^2 + D_\theta\partial_{\theta_i}F_{\theta,i}]$, together with an unregularized-limit positional divergence proxy $\widetilde{s}_{\mathbf{r}}^{\mathrm{med}}$ and sum $\widetilde{s}_{\mathrm{med}}^{\mathrm{tot}} := \dot{s}_\theta^{\mathrm{med}} + \widetilde{s}_{\mathbf{r}}^{\mathrm{med}}$. Specifically, for the regularized soft-core repulsion $q = \sqrt{r^2 + \eta}$ ($\eta = 10^{-18}$), the exact divergence of the regularized force $k_{\mathrm{rep}}(1/q - 1/R_{\mathrm{rep}})\mathbf{u}$ is $k_{\mathrm{rep}}(1/q - 2/R_{\mathrm{rep}} + \eta/q^3)$, whereas the GPU scripts implement the unregularized-limit expression $k_{\mathrm{rep}}(1/q - 2/R_{\mathrm{rep}})$, omitting the nonnegative correction $\Delta\dot{s}_{\mathbf{r}}^{\mathrm{med}} = \frac{k_{\mathrm{rep}}\eta}{N}\E[\sum_{i\neq j}\mathbf{1}_{\{r_{ij}<R_{\mathrm{rep}}\}}(r_{ij}^2+\eta)^{-3/2}]$; although each non-overlapping pair ($r \ge 0.04$) contributes $< 10^{-13}$, a sub-nanoscale near-overlap ($r = 10^{-9}$) contributes $\sim 1.4\times 10^9$ and minimum pair separations were not logged in the trajectories, so $\Delta\dot{s}_{\mathbf{r}}^{\mathrm{med}}$ is unquantified on the saved trajectories and we label $\widetilde{s}_{\mathrm{med}}^{\mathrm{tot}}$ explicitly as an implemented divergence proxy (none of the angular observables $m_{\mathrm{lab}}, \chi_{\mathrm{lab}}, K_{\mathbf{k}}, S_v^{\mathrm{req}}$, or $\dot{s}_\theta^{\mathrm{med}}$ is affected). Crucially, outside certified stationarity the current-square entropy production also obeys $\sigma_{\mathrm{tot}}(t) = \dot{s}_{\mathrm{med}}^{\mathrm{tot}}(t) + \frac{1}{N}\frac{\dd S_{\mathrm{sys}}}{\dd t}$; because $\frac{\dd S_{\mathrm{sys}}}{\dd t}$ is not measured on these short trajectories, we never identify $\widetilde{s}_{\mathrm{med}}^{\mathrm{tot}}$ with stationary $\sigma_{\mathrm{tot}}$. A limited timestep sensitivity check at $N=2048, v_0=2.0$ comparing $\Delta t = 0.002$ ($t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$) against $\Delta t = 0.005$ (unequal window $t_{\mathrm{eq}}=t_{\mathrm{meas}}=12.5$) agreed within $0.77\sigma$ on $\dot{s}_\theta^{\mathrm{med}}$ using unadjusted block SEMs.
+
+We present all large-$N$ ($N = 512\text{--}8192$) flocking runs explicitly as \textbf{finite-time ordered-branch observations} rather than certified stationary-state measurements (reported SEMs are unadjusted block SEMs, and autocorrelation diagnostics in \texttt{results/suite4\_field\_pinned\_v2.json} show block effective sample sizes approaching $1$ on several short windows, e.g.\ $N_{\mathrm{eff}} \approx 1.12$ for $m_{\mathrm{lab}}$ and $1.25$ for $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ at $N=8192, h=0.005$):
+\begin{enumerate}
+\item \textbf{Finite-time lab-frame suppression below the equilibrium Bogoliubov expression at $N = 8192$ ($h = 0.002$):} On the cold-started ordered active flock ($v_0=1.0$, $t_{\mathrm{eq}}=6$, $t_{\mathrm{meas}}=6$, $m_{\mathrm{lab}} = 0.9490 \pm 0.0005$, residual transverse mean $\langle\sin\theta\rangle = -0.0345 \pm 0.0017$, total divergence proxy $\widetilde{s}_{\mathrm{med}}^{\mathrm{tot}} = 7.00$), the field-pinned equilibrium Bogoliubov expression $\chi_{\mathrm{eq}}^{\mathrm{LB}}(\mathbf{k}_1) := m_{\mathrm{lab}}^2 D_\theta / (K(\mathbf{k}_1) + h m_{\mathrm{lab}})$ evaluates to $25.91$, whereas the measured lab-frame susceptibility is $\chi_{\mathrm{lab}}(\mathbf{k}_1) = 0.455 \pm 0.051$---a $56.9\times$ suppression (with point estimates below $\chi_{\mathrm{eq}}^{\mathrm{LB}}$ across all $8/8$ selected low modes by factors $2.84\text{--}56.89$, corresponding to a conditional stationary plug-in benchmark $S_v^{\mathrm{req}}(\mathbf{k}_1) = 4.29\times 10^{-2}$). Across the cold-started $h = 0.005$ size ladder ($t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$ for $N=512, 1024, 2048$; $7$ for $N=4096$; $6$ for $N=8192$), $m_{\mathrm{lab}}$ stays between $0.9489$ and $0.9459$ with $6/8\text{--}8/8$ selected modes below $\chi_{\mathrm{eq}}^{\mathrm{LB}}$ at every size (Table~\ref{tab:vicsek}).
+\item \textbf{Motility sweep ($N = 2048, h = 0.005, v_0 = 0 \to 2.0$) and explicit initial-condition branch dependence:} On the hot-started disordered passive branch ($v_0 = 0$, $t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$, $m_{\mathrm{lab}} = 0.0131 \pm 0.0044$), $0/8$ selected modes fall below $\chi_{\mathrm{eq}}^{\mathrm{LB}}$, while $\dot{s}_\theta^{\mathrm{med}} = +1.303 \pm 0.042$---note that the implemented metric alignment weight is symmetric under particle exchange, so omitting the reciprocal positional alignment force breaks joint $(\boldsymbol{\theta},\mathbf{r})$ detailed balance even at $v_0=0$~\cite{Agranov2025} (while on finite-time trajectories, positive $\dot{s}_\theta^{\mathrm{med}}$ can also receive transient relaxation contributions from the initial distribution). On cold-started ordered active runs ($v_0 = 0.25 \to 2.0$, $t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$), $m_{\mathrm{lab}} \approx 0.941\text{--}0.948$ with $5/8\text{--}8/8$ selected modes below $\chi_{\mathrm{eq}}^{\mathrm{LB}}$ and $\dot{s}_\theta^{\mathrm{med}} \in [0.386, 0.460]$. Crucially, opposite-initial-condition controls at $N=2048, h=0.005$ demonstrate strong short-window branch metastability: cold-started passive ($v_0=0$, $t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$) stays ordered at $m_{\mathrm{lab}}=0.9372$ with $\dot{s}_\theta^{\mathrm{med}} = +0.362 \pm 0.022$ (lower than every cold-started active point, showing that the $2.8\text{--}3.4\times$ contrast between hot passive and cold active is predominantly a disordered-vs.-ordered branch difference rather than an established activity-induced cooling effect), while hot-started active ($v_0=1.0$, $t_{\mathrm{eq}}=10, t_{\mathrm{meas}}=8$) reaches $m_{\mathrm{lab}}=0.4418$ (versus cold-started $0.9474$). Establishing a certified stationary-state current lower bound in large-$N$ flocks therefore requires much longer stationary sampling together with full uncertainty propagation through $(m, K, \chi)$.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Field-pinned ($h > 0$) 2D off-lattice active repulsive flocking ($\rho=1$, $D_\theta = D_r = 0.15$, $\Delta t=0.002$) showing finite-time observations with lab-frame Theorem~\ref{thm:master} observables (fixed wavevector $\mathbf{k}_1 = (2\pi/L, 0)$; unadjusted block SEMs; $S_v^{\mathrm{req}}$ is a conditional stationary plug-in value). Top: cold-started $h=0.005$ size ladder ($t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$ for $N\le 2048$, $7$ for $N=4096$, $6$ for $N=8192$) plus $N=8192, h=0.002$ ($t_{\mathrm{eq}}=t_{\mathrm{meas}}=6$, $\langle\sin\theta\rangle=-0.0345$). Bottom: $N=2048, h=0.005$ motility sweep ($t_{\mathrm{eq}}=t_{\mathrm{meas}}=8$, with hot starts for passive particles and cold starts for active particles; opposite-branch controls---incl.\ cold passive $\dot{s}_\theta^{\mathrm{med}}=+0.362\pm 0.022$ and hot $v_0=1.0$ with $t_{\mathrm{eq}}=10, t_{\mathrm{meas}}=8$---and $\Delta t = 0.005$ check with $t_{\mathrm{eq}}=t_{\mathrm{meas}}=12.5$ are archived in \texttt{results/suite4\_field\_pinned\_v2.json}).}
+\label{tab:vicsek}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Run ($D_\theta=D_r=0.15$; IC) & $m_{\mathrm{lab}}$ & $\dot{s}_\theta^{\mathrm{med}}$ & $\widetilde{s}_{\mathrm{med}}^{\mathrm{tot}}$ (proxy) & $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ & $\chi_{\mathrm{eq}}^{\mathrm{LB}}(\mathbf{k}_1)$ & Cond.\ $S_v^{\mathrm{req}}(\mathbf{k}_1)$ & Below LB \\
+\midrule
+$N=512$, $v_0=1.0, h=0.005$ (cold) & $0.9489 \pm 0.0019$ & $+0.374 \pm 0.052$ & $6.92$ & $1.174$ & $2.29$ & $4.11\times 10^{-3}$ & $6/8$ \\
+$N=1024$, $v_0=1.0, h=0.005$ (cold) & $0.9465 \pm 0.0009$ & $+0.371 \pm 0.017$ & $7.00$ & $0.477$ & $4.24$ & $3.33\times 10^{-2}$ & $7/8$ \\
+$N=2048$, $v_0=1.0, h=0.005$ (cold) & $0.9483 \pm 0.0009$ & $+0.384 \pm 0.029$ & $6.99$ & $1.243$ & $7.44$ & $1.13\times 10^{-2}$ & $7/8$ \\
+$N=4096$, $v_0=1.0, h=0.005$ (cold) & $0.9467 \pm 0.0006$ & $+0.420 \pm 0.018$ & $7.04$ & $4.962$ & $11.78$ & $1.36\times 10^{-3}$ & $7/8$ \\
+$N=8192$, $v_0=1.0, h=0.005$ (cold) & $0.9459 \pm 0.0006$ & $+0.431 \pm 0.015$ & $7.08$ & $6.838$ & $16.55$ & $1.01\times 10^{-3}$ & $8/8$ \\
+$N=8192$, $v_0=1.0, h=0.002$ (cold) & $0.9490 \pm 0.0005$ & $+0.373 \pm 0.013$ & $7.00$ & $0.455$ & $25.91$ & $4.29\times 10^{-2}$ & $8/8$ \\
+\midrule
+$N=2048$, $v_0=0.00, h=0.005$ (hot) & $0.0131 \pm 0.0044$ & $+1.303 \pm 0.042$ & $1.32$ & $3.607$ & $0.002$ & $0$ & $0/8$ \\
+$N=2048$, $v_0=0.25, h=0.005$ (cold) & $0.9411 \pm 0.0006$ & $+0.389 \pm 0.033$ & $0.81$ & $8.644$ & $7.86$ & $0$ & $6/8$ \\
+$N=2048$, $v_0=0.50, h=0.005$ (cold) & $0.9477 \pm 0.0010$ & $+0.392 \pm 0.021$ & $2.05$ & $0.429$ & $7.87$ & $4.21\times 10^{-2}$ & $8/8$ \\
+$N=2048$, $v_0=1.00, h=0.005$ (cold) & $0.9474 \pm 0.0011$ & $+0.386 \pm 0.026$ & $7.02$ & $0.991$ & $7.05$ & $1.51\times 10^{-2}$ & $5/8$ \\
+$N=2048$, $v_0=2.00, h=0.005$ (cold) & $0.9477 \pm 0.0005$ & $+0.460 \pm 0.022$ & $26.98$ & $5.918$ & $6.14$ & $4.54\times 10^{-6}$ & $6/8$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig3_2d_flocking_bogoliubov_infoflow.pdf}
+\caption{\textbf{Finite-time ordered-branch field-pinned ($h>0$) active flocking compared against the lab-frame equilibrium Bogoliubov expression.} (a) Lab-frame susceptibility $\chi_{\mathrm{lab}}(\mathbf{k})$ versus field-pinned equilibrium expression $\chi_{\mathrm{eq}}^{\mathrm{LB}}(\mathbf{k})$ across the $8$ selected low wavevectors at $N=8192, h=0.002$ (cold start, $t_{\mathrm{eq}}=t_{\mathrm{meas}}=6$; $56.9\times$ below $\chi_{\mathrm{eq}}^{\mathrm{LB}}$ at $\mathbf{k}_1$, $8/8$ selected modes below), with $h=0.005$ cold-start ordered-branch $m_{\mathrm{lab}}(N)$ inset. (b) Field-pinned motility sweep ($N=2048, h=0.005, D_\theta=D_r=0.15, \Delta t=0.002$; hot-start $v_0=0$ vs.\ cold-start $v_0>0$), plotting $\min\bigl(\chi_{\mathrm{lab}}/\chi_{\mathrm{eq}}^{\mathrm{LB}}\bigr)$ across the two fundamental wavevectors $(2\pi/L,0)$ and $(0,2\pi/L)$ (whereas Table~\ref{tab:vicsek} reports fixed $\mathbf{k}_1 = (2\pi/L,0)$) together with the angular medium-entropy rate $\dot{s}_\theta^{\mathrm{med}}$ (inset; reflecting predominantly the hot-disordered vs.\ cold-ordered branch contrast, as cold-start $v_0=0$ gives $+0.362\pm 0.022$).}
+\label{fig:fig3}
+\end{figure}
+
+\subsection{1D/2D \texorpdfstring{$O(2)$/$O(3)$}{O(2)/O(3)} Lattices, Transfer-Matrix Check, and Illustrative \texorpdfstring{$M=2$}{M=2} Benchmarks}
+
+We simulated four lattice families with $50/50$ dual cold/hot initial conditions (Fig.~\ref{fig:fig4}):
+\begin{itemize}
+\item \textbf{1D $XY$ equilibrium controls and asymmetric NRXY ($L = 32, 64, 128$, $D=0.30$):} Equilibrium 1D $XY$ ($h=0.05$, $\Delta t=0.005$) gave $z_{\mathrm{c/h}} \le 0.48$, $\sigma = 0$ within $1.04\sigma$ ($L=128$: $+0.00194\pm 0.00188$), $1.05\text{--}1.43\%$ spectral identity error, and finite-$N$ Cram\'er--Rao ratios $1.141\pm 0.042$, $1.086\pm 0.050$, $0.964\pm 0.049$ (conditional replica SEMs propagating susceptibility variance at the estimated ensemble mean $(m,K)$; all $\ge 1$ within $0.75\sigma$). In zero-field 1D periodic asymmetric NRXY (whose divergence-free asymmetric drift preserves the reciprocal Gibbs stationary state), both the reciprocal control ($\delta J = 0$: $\langle M^2\rangle = 0.344\pm 0.013$, $0.173\pm 0.009$, $0.092\pm 0.006$ at $L=32,64,128$) and the driven asymmetric rows ($\delta J = 0.4$: $0.345\pm 0.014$, $0.158\pm 0.011$, $0.089\pm 0.008$; $\delta J = 0.8$: $0.333\pm 0.011$, $0.161\pm 0.008$, $0.086\pm 0.006$) agreed within $1.2\sigma$ with the exact periodic-chain Bessel transfer matrix ($0.338$, $0.170$, $0.085$; $z_{\mathrm{c/h}} \le 1.70$ at $h=0$, while at $h=0.05$ one row reached $z_{\mathrm{c/h}} = 3.25$ at $\delta J=0.4, L=128$). As an illustrative finite-volume benchmark conditional on stationarity, the finite-window medium-flow divergence estimator $\dot{s}_{\mathrm{med}}$ (equal to stationary $\sigma_{\mathrm{tot}}$ under stationarity) on all driven ($\delta J > 0$) rows lay above the asymptotic finite-cutoff expression~\eqref{eq:bound_1d} evaluated at the finite-$L$ parameters (noting that at $h=0.05$ the estimator does not subtract the $\mathbf{k}=\mathbf{0}$ current mean).
+\item \textbf{2D $O(2)$ and exact Rodrigues $O(3)$ equilibrium controls ($L = 16, 32, 64$, $h=0.05$, dual cold/hot):} Every equilibrium control agreed across cold/hot starts within $z_{\mathrm{c/h}} \le 1.01$, yielding $O(2)$ Cram\'er--Rao ratios $1.038\pm 0.020$, $1.032\pm 0.039$, $0.992\pm 0.052$ and Haar-invariant Rodrigues $SO(3)$ ratios $1.126\pm 0.021$, $1.099\pm 0.037$, $0.999\pm 0.030$ (conditional replica SEMs; all $\ge 1$ within $0.15\sigma$). Note that the 2D $O(3)$ check uses the isotropic bond dot product $\langle\mathbf{s}_i\cdot\mathbf{s}_j\rangle$ as an upper-envelope stiffness proxy for the per-channel directional sum $\langle s_{i,1}s_{j,1}+s_{i,\alpha}s_{j,\alpha}\rangle$ (justified in these $h$-aligned equilibrium controls where the omitted transverse nearest-neighbor correlation $\langle s_{i,\beta}s_{j,\beta}\rangle$ is positive, not as a pointwise spin inequality). At $L=64$, the equilibrium Stratonovich medium-flow divergence estimator exhibited a small finite-$\Delta t$ discretization offset: $-0.0033\pm 0.0008$ for $O(2)$ ($\Delta t = 0.01$) and $-0.0100\pm 0.0008$ for $O(3)$ ($\Delta t = 0.005$).
+\item \textbf{2D two-layer $O(2)$ NRXY chasing and upper-triangular doubling ($M = 2$, $L = 16, 32, 64$, $T_{\mathrm{eq}}=400$, dual cold/hot):} At $h=0$, spatial phase disordering reduced the mean per-layer magnetization magnitude $\bar{m}_{\mathrm{lay}} := \frac{1}{2}\E[|\mathbf{M}_A|+|\mathbf{M}_B|]$ sharply with size ($0.6645 \to 0.2351 \to 0.1025$; $z_{\mathrm{c/h}} = 0.99, 2.48, 0.97$ at $L=16,32,64$, and $z_{\mathrm{c/h}} \le 1.24$ across $h=0.02$). Under the stationary rotational-symmetry identification of the squared spatial mean drift $\dot{s}_{\mathbf{k}=\mathbf{0}}$ with uniform chasing, the finite-window fraction $\dot{s}_{\mathbf{k}=\mathbf{0}}/\dot{s}_{\mathrm{med}}$ dropped from $66.6\%$ at $L=16$ to $1.6\%$ at $L=64$. In the one-way upper-triangular model ($J_{AB}=\gamma, J_{BA}=0$, dual cold/hot, $h=0.04$), where $\gamma_{\mathrm{eff}}=\alpha_{\mathrm{eff}}=\gamma/2$ predicts an asymptotic $h=0$ factor-of-$2$ Goldstone doubling via~\eqref{eq:nrxy_enhance} (modified slightly at finite $h=0.04$ by linearizing $-h\sin\theta$ around alignment, replacing $\lambda_{\mathbf{k}}$ by $\lambda_{\mathbf{k}} + h$; note the simulation measures the transverse-spin layer average $s_+ := \frac{1}{2}(\sin\theta_A+\sin\theta_B) = \sin(\frac{\theta_A+\theta_B}{2})\cos(\frac{\theta_A-\theta_B}{2})$, which agrees with $\frac{1}{2}(\theta_A+\theta_B)$---factor $1/\sqrt{2}$ relative to the orthonormal coordinate---at linearized spin-wave order while incorporating the nonlinear relative-angle cosine factor beyond linear order, so the comparison to~\eqref{eq:nrxy_enhance} is a linearized benchmark), ramping $\gamma = 0 \to 2.0$ lifted $\chi_+(\mathbf{k}_1)$ by $1.87\times$ ($2.38\pm 0.09 \to 4.46\pm 0.11$) at $L=32$ and $2.23\times$ ($3.34\pm 0.15 \to 7.44\pm 0.39$) at $L=64$ ($z_{\mathrm{c/h}} \le 1.89$ at $L=64$ and $\gamma \neq 0.5$, with $z_{\mathrm{c/h}} = 2.48 / 3.04$ at $L=32, \gamma=0.5$).
+\item \textbf{2D two-layer $O(3)$ Heisenberg Rodrigues NRXY ($M = 2$, $L = 16, 32, 64$, $T_{\mathrm{eq}}=250$, $h=0$):} Measuring $\bar{m}_{\mathrm{lay}} = \frac{1}{2}\E[|\mathbf{M}_A|+|\mathbf{M}_B|]$, cold/hot starts agreed within $z_{\mathrm{c/h}} \le 1.48$ at $L=16, 32$, whereas $L=64$ remained partially unconverged at $T_{\mathrm{eq}}=250$ ($z_{\mathrm{c/h}} = 7.79$ at $D=0.35$, $5.56$ at $D=0.55$). Evaluated as an illustrative finite-volume benchmark conditional on stationarity at the measured $(\bar{m}_{\mathrm{lay}}, D, C_F)$, halving the 2D exponent from $8\pi M$ to $4\pi M$ in~\eqref{eq:bound_2d} amplifies the $M=2$ $O(3)$ formula over $O(2)$ by $6.4\times 10^{18}\times$ to $8.1\times 10^{66}\times$ (at $L=16, 32$; $2.35\times 10^{26}\times$ at $D=0.35, L=32$) while the finite-window medium-flow estimator $\dot{s}_{\mathrm{med}}$ sits far above both.
+\end{itemize}
+
+\subsection{Independent Numerical Verification and Reproducibility Archive}
+
+The four Suite~5 analytical, spectral-PDE, and quadrature benchmark families were independently cross-checked using an independent implementation in \texttt{verification/independent\_verify\_suite5.py} (with numerical output recorded in \texttt{verification/suite5\_indep\_verify.json}): (i) an independent sixth-order real-space finite-difference sparse LU solver ($18^3$ grid) reproduced all four spectral 3-spin Fokker--Planck regimes within maximum absolute errors of $1.73\times 10^{-5}$ on $m$, $1.93\times 10^{-5}$ on $\sigma$, and $2.22\times 10^{-5}$ on $\sigma_{\mathrm{fluct}}$ (with $|\frac{1}{3}\sum_k P(k)| \le 6.3\times 10^{-6}$, exact maximum $6.22\times 10^{-6}$); (ii) an independent 1D complete-elliptic-integral density-of-states quadrature matched the 2D polar-hyperbolic $\Z^2$ Watson bound to $1.9\times 10^{-13}$; (iii) direct continuous-Lyapunov verification reproduced the closed-form Factor-4 formula~\eqref{eq:factor4} within $5.5\times 10^{-16}$; and (iv) $5\times 10^4$ random trials per dimension under an independent PRNG stream numerically checked~\eqref{eq:killing_norm} within $1.1\times 10^{-14}$. The fast single-core verification script \texttt{verify\_all.py} checks Lemma~\ref{lem:waterfilling}, the $O(n)$ Killing identity, hyperbolic/Beta integrals, the $\Z^2$ Watson constant via 1D elliptic DOS, the closed-form Factor-4 Lyapunov family, binary64 subnormal boundary behavior in \texttt{lb\_2d\_asymptotic}, a three-spin Fokker--Planck GMRES solve at $N_g=21$ (checking density positivity, collocation residual, current divergence, Stratonovich EPR, and zero-sum balance), and standalone pure-NumPy unit tests reproducing both the Suite 3 curl-torque operator (total-torque conservation and analytical-vs.-FD diagonal divergence) and the Suite 4 sorted-cell-bucket production kernel ($w_a(r)=(1-r^2/R_{\mathrm{align}}^2)^2, \gamma=2.0$, matching $O(N^2)$ brute force on $F_\theta, \mathbf{F}_{\mathbf{r}}, \divg_\theta, \divg_{\mathbf{r}}, K_{\mathbf{k}}$, plus an independent centered-FD check of the exact regularized positional divergence including $+k_{\mathrm{rep}}\eta/q^3$ at near-overlap); it additionally enforces strict RFC~8259 finite-number JSON parsing, expected row counts and parameter grids, and explicit formula/field checks across all six saved datasets in \texttt{results/} (checking all 21 Suite 1 rows with 9 exact 1D transfer-matrix values, all 26 Suite 2 rows including exact stored lower-bound fields and log-space $O(3)/O(2)$ amplifications, all 48 Suite 3 rows for finiteness and qualitative contrast, all $17\times 8 = 136$ Suite 4 conditional mode-floor recomputations, and all four Suite 5 subsections---reconstructing FP mode margins and \texttt{D\_I\_k} and verifying all 7 Watson, 7 saturation, and 5 Killing entries).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.98\linewidth]{fig4_nrxy_chasing_and_1d_o3.pdf}
+\caption{\textbf{2D $O(2)$ NRXY chiral disordering and illustrative finite-volume benchmarks of 1D finite-$\Lambda$ and 2D $M=2$ $O(3)$ formulas.} (a) Dual cold/hot 2D two-layer $O(2)$ NRXY ($L=16, 32, 64$, $T_{\mathrm{eq}}=400$, $h=0$; $z_{\mathrm{c/h}} = 0.99, 2.48, 0.97$): finite-window squared-mean-drift estimator $\dot{s}_{\mathbf{k}=\mathbf{0}}$ vs.\ remainder $\dot{s}_{\mathrm{med}} - \dot{s}_{\mathbf{k}=\mathbf{0}}$ (identifying with $\sigma_{\mathbf{k}=\mathbf{0}}$ and $\sigma_{\mathrm{fluct}}$ conditionally on stationary rotational symmetry) alongside spatial phase disordering of the mean per-layer magnetization magnitude $\bar{m}_{\mathrm{lay}} = \frac{1}{2}\E[|\mathbf{M}_A|+|\mathbf{M}_B|]$ ($0.665 \to 0.103$). (b) Illustrative finite-volume comparison (conditional on stationarity) of finite-window medium-flow estimators ($\dot{s}_{\mathrm{med}}$ at $h=0.05$ for 1D NRXY and at $h=0$ for 2D $O(3)$ at $L=32$) against the asymptotic formulas~\eqref{eq:bound_1d} and~\eqref{eq:bound_2d} evaluated at the measured finite-$L$ parameters, highlighting the $O(3)$ vs.\ $O(2)$ exponential amplification ($2.35\times 10^{26}\times$ at $D=0.35$, $8.1\times 10^{66}\times$ at $D=0.55$).}
+\label{fig:fig4}
+\end{figure}
+
+\FloatBarrier
+\section{Scope, Limitations, and Physical Discussion}
+
+Several sharp physical and mathematical boundaries define the exact domain of our theorems:
+\begin{enumerate}
+\item \textbf{Finite-dimensional systems versus continuum SPDEs:} Our rigorous proofs govern finite-dimensional lattice $O(n)$ spin systems and finite-particle off-lattice fluids with smooth stationary densities. Extending these bounds directly to continuum stochastic PDEs requires explicit ultraviolet regularization, functional-measure control, and a rigorous continuum-limit passage.
+\item \textbf{Isotropic Markovian white noise versus conserved or non-Markovian noise:} Our bounds~\eqref{eq:bound_2d}--\eqref{eq:bound_softcore} and Theorem~\ref{thm:conserved_nogo} assume a constant positive orientational diffusivity $D > 0$ (non-conserved Markovian white noise) and fixed finite layer multiplicity $M$ (or uniform packing budget off-lattice). Conserved noise $D(\mathbf{k}) \propto |\mathbf{k}|^2$~\cite{Ikeda2023,MaireKuroda2026} and non-Markovian memory kernels~\cite{Diessel2025} evade the white-noise ceiling by modifying the bare noise kernel itself. In particular, Maire and Kuroda~\cite{MaireKuroda2026} show that \emph{additive} conserved bond noise in the 2D $XY$ model still permits rare $2\pi$ relative-angle windings yielding ultra-slow algebraic correlations, whereas modified \emph{multiplicative} conserved noise can stabilize true 2D long-range order.
+\item \textbf{Discrete anisotropy versus genuine continuous symmetry:} Global $SO(n)$ equivariance~\eqref{eq:equivariance} (and zero-field $SO(n)$ invariance of the full coupled generator) is essential. Vision-cone nonreciprocal $XY$ models on discrete lattices break continuous $O(2)$ rotation to discrete lattice symmetry~\cite{Bandini2024,Dopierala2025}, gapping the Goldstone mode and exiting the continuous-symmetry class.
+\item \textbf{Hard-core versus soft-core off-lattice packing:} The uniform support bound~\eqref{eq:bound_offlattice} applies to hard-core fluids ($|\mathbf{d}_{ij}| \ge r_{\mathrm{hc}} > 0$ on $\mathrm{supp}(\pi_{N,h})$, matching Tasaki's equilibrium framework~\cite{Tasaki2020}, together with a uniform stiffness bound $C_F < \infty$ such as finite-range uniformly bounded angular derivatives). For soft-core repulsive fluids with $D_{\mathbf{r}} > 0$, overlapping configurations remain in $\mathrm{supp}(\pi_{N,h})$ so $\sup_{\mathrm{supp}(\pi)}$ diverges as $O(N)$; the rigorous bound for soft-core fluids is the support-supremum-free density-weighted theorem~\eqref{eq:bound_softcore} under uniform thermodynamic-limit finiteness of both $C_F^{\mathrm{avg}}$ and $\overline{M}_\Lambda^\perp$.
+\item \textbf{Exponential smallness at small $D/C_F$ versus mode-resolved tightness:} In 2D $O(2)$ at moderate $C_F/D$, the global exponential lower bound~\eqref{eq:bound_2d} is naturally small (reflecting the marginal logarithmic divergence of 2D Goldstone integrals), whereas the \emph{mode-resolved} inequality~\eqref{eq:quad_I} is attained asymptotically within factor $4$ as $R \to 0^+$ in linear auxiliary-variable models (Theorem~\ref{thm:saturation}) and yields $O(10^{-2})$ conditional stationary current-floor benchmarks when evaluated on finite-time ordered active-flock measurements, while $O(3)$ Heisenberg multiplicity and $d=1$ algebraic scaling lift the global bound by many orders of magnitude.
+\end{enumerate}
+
+\section{Open Questions}
+
+Our framework opens three concrete foundational questions for statistical physics and mathematical physics:
+
+\medskip\noindent\textbf{Open Question 7.1 (Quantum Nonequilibrium Mermin--Wagner Bound for Open Lindblad Spin Systems).}
+Can the classical Fokker--Planck score--current identity and pointwise quadratic water-filling inequality (Lemma~\ref{lem:waterfilling}) be lifted to steady states $\rho_{\mathrm{ss}}$ of local Markovian Lindblad master equations with continuous $U(1)$ or $SU(2)$ strong/weak symmetry, bounding low-dimensional quantum long-range order by the quantum entropy production rate and quantum Fisher information?
+
+\medskip\noindent\textbf{Open Question 7.2 (Sharpest Prefactor for Nonlinear Compact-Spin and Active Field Theories).}
+While Theorem~\ref{thm:saturation} proves that our per-mode quadratic bound is attained asymptotically within an exact constant factor of $4$ as $R \to 0^+$ by a two-mode linear nonreciprocal Gaussian system, what is the sharpest attainable prefactor---and optimal infrared current spectrum $S_v(\mathbf{k})$---achievable by nonlinear compact-spin lattice models or regularized continuum $O(n)$ stochastic PDEs (such as Toner--Tu hydrodynamics) in $d=2$?
+
+\medskip\noindent\textbf{Open Question 7.3 (Critical Entropy-Production Threshold for 2D Autonomous Fixed-Lattice LRO).}
+Theorem~\ref{thm:infoflow} proves that single-layer ($M=1$) autonomous fixed-lattice $O(2)$ dynamics (and complete layer-resolved bases for $M\ge 1$) obey the zero-sum spectral stabilization balance $\sum_{\mathbf{k}} P(\mathbf{k}) = 0$, preventing net orientational cooling. Does there exist any short-range, genuinely $O(2)$-equivariant autonomous fixed-lattice Markovian white-noise spin model that stabilizes true 2D long-range order solely via mode-to-mode Fisher-information redistribution ($P(\mathbf{k}_{\mathrm{IR}}) > 0$ balanced by $P(\mathbf{k}') < 0$), or does local autonomous lattice dynamics obey an even stronger no-go theorem forbidding 2D LRO altogether?
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author stands behind every result in this paper and assumes full responsibility for its correctness.
+
+\begin{thebibliography}{33}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Mermin and Wagner(1966)]{MerminWagner1966}
+N.~D. Mermin and H.~Wagner.
+\newblock Absence of ferromagnetism or antiferromagnetism in one- or
+  two-dimensional isotropic {H}eisenberg models.
+\newblock \emph{Physical Review Letters}, 17\penalty0 (22):\penalty0
+  1133--1136, 1966.
+\newblock \doi{10.1103/PhysRevLett.17.1133}.
+
+\bibitem[Hohenberg(1967)]{Hohenberg1967}
+P.~C. Hohenberg.
+\newblock Existence of long-range order in one and two dimensions.
+\newblock \emph{Physical Review}, 158\penalty0 (2):\penalty0 383--386, 1967.
+\newblock \doi{10.1103/PhysRev.158.383}.
+
+\bibitem[Kosterlitz and Thouless(1973)]{KosterlitzThouless1973}
+J.~M. Kosterlitz and D.~J. Thouless.
+\newblock Ordering, metastability and phase transitions in two-dimensional
+  systems.
+\newblock \emph{Journal of Physics C: Solid State Physics}, 6\penalty0
+  (7):\penalty0 1181--1203, 1973.
+\newblock \doi{10.1088/0022-3719/6/7/010}.
+
+\bibitem[Fr{\"o}hlich and Spencer(1981)]{FrohlichSpencer1981}
+J{\"u}rg Fr{\"o}hlich and Thomas Spencer.
+\newblock The {K}osterlitz-{T}houless transition in two-dimensional {A}belian
+  spin systems and the {C}oulomb gas.
+\newblock \emph{Communications in Mathematical Physics}, 81\penalty0
+  (4):\penalty0 527--602, 1981.
+\newblock \doi{10.1007/BF01208273}.
+
+\bibitem[Zhu and Wang(2026)]{ZhuWang2026}
+Ruijian Zhu and Yanting Wang.
+\newblock Two-dimensional phase transitions in classical systems: 60 years
+  after the {H}ohenberg-{M}ermin-{W}agner theorem.
+\newblock arXiv:2606.24091, 2026.
+
+\bibitem[Bruno(2001)]{Bruno2001}
+P.~Bruno.
+\newblock Absence of spontaneous magnetic order at nonzero temperature in one-
+  and two-dimensional {H}eisenberg and {$XY$} systems with long-range
+  interactions.
+\newblock \emph{Physical Review Letters}, 87\penalty0 (13):\penalty0 137203,
+  2001.
+\newblock \doi{10.1103/PhysRevLett.87.137203}.
+
+\bibitem[Tasaki(2020)]{Tasaki2020}
+Hal Tasaki.
+\newblock {H}ohenberg-{M}ermin-{W}agner-type theorems for equilibrium models of
+  flocking.
+\newblock \emph{Physical Review Letters}, 125\penalty0 (22):\penalty0 220601,
+  2020.
+\newblock \doi{10.1103/PhysRevLett.125.220601}.
+
+\bibitem[Feistl et~al.(2026)Feistl, Schraven, and Warzel]{Feistl2026}
+Timo Feistl, Severin Schraven, and Simone Warzel.
+\newblock {M}ermin-{W}agner theorems for quantum systems with multipole
+  symmetries.
+\newblock arXiv:2601.23078, 2026.
+
+\bibitem[Vicsek et~al.(1995)Vicsek, Czir{\'o}k, Ben-Jacob, Cohen, and
+  Shochet]{Vicsek1995}
+Tam{\'a}s Vicsek, Andr{\'a}s Czir{\'o}k, Eshel Ben-Jacob, Inon Cohen, and Ofer
+  Shochet.
+\newblock Novel type of phase transition in a system of self-driven particles.
+\newblock \emph{Physical Review Letters}, 75\penalty0 (6):\penalty0 1226--1229,
+  1995.
+\newblock \doi{10.1103/PhysRevLett.75.1226}.
+
+\bibitem[Toner and Tu(1995)]{TonerTu1995}
+John Toner and Yuhai Tu.
+\newblock Long-range order in a two-dimensional dynamical {$XY$} model: How
+  birds fly together.
+\newblock \emph{Physical Review Letters}, 75\penalty0 (23):\penalty0
+  4326--4329, 1995.
+\newblock \doi{10.1103/PhysRevLett.75.4326}.
+
+\bibitem[Toner and Tu(1998)]{TonerTu1998}
+John Toner and Yuhai Tu.
+\newblock Flocks, herds, and schools: A quantitative theory of flocking.
+\newblock \emph{Physical Review E}, 58\penalty0 (4):\penalty0 4828--4858, 1998.
+\newblock \doi{10.1103/PhysRevE.58.4828}.
+
+\bibitem[Fruchart et~al.(2021)Fruchart, Hanai, Littlewood, and
+  Vitelli]{Fruchart2021}
+Michel Fruchart, Ryo Hanai, Peter~B. Littlewood, and Vincenzo Vitelli.
+\newblock Non-reciprocal phase transitions.
+\newblock \emph{Nature}, 592\penalty0 (7854):\penalty0 363--369, 2021.
+\newblock \doi{10.1038/s41586-021-03375-9}.
+
+\bibitem[Pisegna et~al.(2024)Pisegna, Saha, and Golestanian]{Pisegna2024}
+Giulia Pisegna, Suropriya Saha, and Ramin Golestanian.
+\newblock Emergent polar order in nonpolar mixtures with nonreciprocal
+  interactions.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 121\penalty0
+  (51):\penalty0 e2407705121, 2024.
+\newblock \doi{10.1073/pnas.2407705121}.
+
+\bibitem[Avni et~al.(2025)Avni, Fruchart, Martin, Seara, and Vitelli]{Avni2025}
+Yael Avni, Michel Fruchart, David Martin, Daniel Seara, and Vincenzo Vitelli.
+\newblock Nonreciprocal {I}sing model.
+\newblock \emph{Physical Review Letters}, 134\penalty0 (11):\penalty0 117103,
+  2025.
+\newblock \doi{10.1103/PhysRevLett.134.117103}.
+
+\bibitem[Altman et~al.(2015)Altman, Sieberer, Chen, Diehl, and
+  Toner]{Altman2015}
+Ehud Altman, Lukas~M. Sieberer, Leiming Chen, Sebastian Diehl, and John Toner.
+\newblock Two-dimensional superfluidity of exciton polaritons requires strong
+  anisotropy.
+\newblock \emph{Physical Review X}, 5\penalty0 (1):\penalty0 011017, 2015.
+\newblock \doi{10.1103/PhysRevX.5.011017}.
+
+\bibitem[Ikeda(2023)]{Ikeda2023}
+Harukuni Ikeda.
+\newblock Correlated noise and critical dimensions.
+\newblock \emph{Physical Review E}, 108\penalty0 (6):\penalty0 064119, 2023.
+\newblock \doi{10.1103/PhysRevE.108.064119}.
+
+\bibitem[Galliano et~al.(2023)Galliano, Cates, and Berthier]{Galliano2023}
+Leonardo Galliano, Michael~E. Cates, and Ludovic Berthier.
+\newblock Two-dimensional crystals far from equilibrium.
+\newblock \emph{Physical Review Letters}, 131\penalty0 (4):\penalty0 047101,
+  2023.
+\newblock \doi{10.1103/PhysRevLett.131.047101}.
+
+\bibitem[Maire and Kuroda(2026)]{MaireKuroda2026}
+Rapha{\"e}l Maire and Yuta Kuroda.
+\newblock (quasi-)long-range order in a nonequilibrium {$XY$} model with
+  conserved noise.
+\newblock arXiv:2612.24064, 2026.
+
+\bibitem[Loos et~al.(2023)Loos, Klapp, and Martynec]{LoosKlappMartynec2023}
+Sarah A.~M. Loos, Sabine H.~L. Klapp, and Thomas Martynec.
+\newblock Long-range order and directional defect propagation in the
+  nonreciprocal {$XY$} model with vision cone interactions.
+\newblock \emph{Physical Review Letters}, 130\penalty0 (19):\penalty0 198301,
+  2023.
+\newblock \doi{10.1103/PhysRevLett.130.198301}.
+
+\bibitem[Bandini et~al.(2024)Bandini, Venturelli, Loos, Jelic, and
+  Gambassi]{Bandini2024}
+Gabriele Bandini, Davide Venturelli, Sarah A.~M. Loos, Asja Jelic, and Andrea
+  Gambassi.
+\newblock The {$XY$} model with vision cone: non-reciprocal vs.\ reciprocal
+  interactions.
+\newblock arXiv:2412.19297, 2024.
+
+\bibitem[Dopierala et~al.(2025)Dopierala, Chat{\'e}, Shi, and
+  Solon]{Dopierala2025}
+Dawid Dopierala, Hugues Chat{\'e}, Xia-qing Shi, and Alexandre Solon.
+\newblock Inescapable anisotropy of non-reciprocal {$XY$} models.
+\newblock arXiv:2503.14466, 2025.
+
+\bibitem[Diessel et~al.(2025)Diessel, Kim, and Altman]{Diessel2025}
+Oriana~K. Diessel, Jaewon Kim, and Ehud Altman.
+\newblock Stabilization of long-range order in low-dimensional nonequilibrium
+  {$O(N)$} models.
+\newblock arXiv:2507.01959, 2025.
+
+\bibitem[Borthne et~al.(2020)Borthne, Fodor, and Cates]{Borthne2020}
+{\O}yvind~L. Borthne, {\'E}tienne Fodor, and Michael~E. Cates.
+\newblock Time-reversal symmetry violations and entropy production in field
+  theories of polar active matter.
+\newblock \emph{New Journal of Physics}, 22\penalty0 (12):\penalty0 123012,
+  2020.
+\newblock \doi{10.1088/1367-2630/abcd66}.
+
+\bibitem[Loos and Klapp(2020)]{LoosKlapp2020}
+Sarah A.~M. Loos and Sabine H.~L. Klapp.
+\newblock Irreversibility, heat and information flows induced by non-reciprocal
+  interactions.
+\newblock \emph{New Journal of Physics}, 22\penalty0 (12):\penalty0 123051,
+  2020.
+\newblock \doi{10.1088/1367-2630/abcc1e}.
+
+\bibitem[Da~Costa and Pavliotis(2022)]{DaCostaPavliotis2022}
+Lancelot Da~Costa and Grigorios~A. Pavliotis.
+\newblock The entropy production of stationary diffusions.
+\newblock arXiv:2212.05125, 2022.
+
+\bibitem[Agranov et~al.(2025)Agranov, Jack, Cates, and Fodor]{Agranov2025}
+Tal Agranov, Robert~L. Jack, Michael~E. Cates, and {\'E}tienne Fodor.
+\newblock Entropy production rate in thermodynamically consistent flocks.
+\newblock arXiv:2505.13117, 2025.
+
+\bibitem[Seifert(2012)]{Seifert2012}
+Udo Seifert.
+\newblock Stochastic thermodynamics, fluctuation theorems and molecular
+  machines.
+\newblock \emph{Reports on Progress in Physics}, 75\penalty0 (12):\penalty0
+  126001, 2012.
+\newblock \doi{10.1088/0034-4885/75/12/126001}.
+
+\bibitem[Horowitz and Esposito(2014)]{HorowitzEsposito2014}
+Jordan~M. Horowitz and Massimiliano Esposito.
+\newblock Thermodynamics with continuous information flow.
+\newblock \emph{Physical Review X}, 4\penalty0 (3):\penalty0 031015, 2014.
+\newblock \doi{10.1103/PhysRevX.4.031015}.
+
+\bibitem[Dechant and Sasa(2018)]{DechantSasa2018}
+Andreas Dechant and Shin-ichi Sasa.
+\newblock Current fluctuations and transport efficiency for general {L}angevin
+  systems.
+\newblock \emph{Journal of Statistical Mechanics: Theory and Experiment},
+  2018\penalty0 (6):\penalty0 063209, 2018.
+\newblock \doi{10.1088/1742-5468/aac91a}.
+
+\bibitem[Dechant and Sasa(2020)]{DechantSasa2020}
+Andreas Dechant and Shin-ichi Sasa.
+\newblock Fluctuation--response inequality out of equilibrium.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 117\penalty0
+  (12):\penalty0 6430--6436, 2020.
+\newblock \doi{10.1073/pnas.1918386117}.
+
+\bibitem[Ito and Dechant(2020)]{ItoDechant2020}
+Sosuke Ito and Andreas Dechant.
+\newblock Stochastic time evolution, information geometry, and the
+  {C}ram{\'e}r-{R}ao bound.
+\newblock \emph{Physical Review X}, 10\penalty0 (2):\penalty0 021056, 2020.
+\newblock \doi{10.1103/PhysRevX.10.021056}.
+
+\bibitem[Dechant et~al.(2022)Dechant, Sasa, and Ito]{DechantSasaIto2022}
+Andreas Dechant, Shin-ichi Sasa, and Sosuke Ito.
+\newblock Geometric decomposition of entropy production in out-of-equilibrium
+  systems.
+\newblock \emph{Physical Review Research}, 4\penalty0 (1):\penalty0 L012034,
+  2022.
+\newblock \doi{10.1103/PhysRevResearch.4.L012034}.
+
+\bibitem[Matsumoto et~al.(2025)Matsumoto, Sasa, and
+  Dechant]{MatsumotoSasaDechant2025}
+Kenshin Matsumoto, Shin-ichi Sasa, and Andreas Dechant.
+\newblock Learning rate matrix and information-thermodynamic trade-off
+  relation.
+\newblock arXiv:2504.09981, 2025.
+
+\end{thebibliography}
+
+\end{document}
