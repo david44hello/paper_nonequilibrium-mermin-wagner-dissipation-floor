@@ -9,7 +9,7 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 - **Proof Package Generated:** `2026-12-20 23:12:13 UTC`
 - **Manifest (`SHA256SUMS.txt`) SHA-256:** `85580fb932da65036a1701a3b46eb80e193b4eb392a510899ef5774f380a6821`
 - **RFC 3161 Trusted Timestamp (Instant UTC):** **VERIFIED — 2026-12-20 23:12:10 UTC** (signed by DigiCert, serial `0x1B0641AF4EC7E6D36E72CCF68D6F7DCC`; verified locally with OpenSSL against system CA root bundle)
-- **OpenTimestamps (Bitcoin Blockchain):** **Pending Bitcoin confirmation — submitted 2026-12-20 23:12 UTC** (4 public Bitcoin calendar(s) committed; Bitcoin block inclusion typically completes in 1–2 hours; not yet Bitcoin-confirmed)
+- **OpenTimestamps (Bitcoin Blockchain):** **Confirmed in Bitcoin block #980991 at 2026-12-20 23:33:28 UTC** (block hash `00000000000000000001f8dbeccca6da06e55ce25d061e5807731c3aa692464e`; cryptographically verified merkle root)
 
 ## Certified Files & Exact SHA-256 Fingerprints
 | File | Size (bytes) | SHA-256 |
@@ -22,8 +22,8 @@ Only 32-byte SHA-256 hashes left the author's workstation to obtain these proofs
 ## Cryptographic Proof Files in This Folder
 - **RFC 3161 (`.tsr`):** `SHA256SUMS.txt.tsr` certifies `SHA256SUMS.txt` (SHA-256 `85580fb932da65036a1701a3b46eb80e193b4eb392a510899ef5774f380a6821`) at **`2026-12-20 23:12:10 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
 - **RFC 3161 (`.tsr`):** `nonequilibrium_mermin_wagner_dissipation_floor_v1.pdf.tsr` certifies `nonequilibrium_mermin_wagner_dissipation_floor_v1.pdf` (SHA-256 `884870443b93080ee68725c3cf8e80d24511d0fc67a0f4f8c85656f59f821db9`) at **`2026-12-20 23:12:10 UTC`** via DigiCert (`http://timestamp.digicert.com`), status: **VERIFIED**.
-- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `85580fb932da65036a1701a3b46eb80e193b4eb392a510899ef5774f380a6821`) — **Pending Bitcoin confirmation — submitted 2026-12-20 23:12 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
-- **OpenTimestamps (`.ots`):** `nonequilibrium_mermin_wagner_dissipation_floor_v1.pdf.ots` certifies `nonequilibrium_mermin_wagner_dissipation_floor_v1.pdf` (SHA-256 `884870443b93080ee68725c3cf8e80d24511d0fc67a0f4f8c85656f59f821db9`) — **Pending Bitcoin confirmation — submitted 2026-12-20 23:12 UTC** (calendars: `https://alice.btc.calendar.opentimestamps.org`, `https://bob.btc.calendar.opentimestamps.org`, `https://btc.calendar.catallaxy.com`, `https://finney.calendar.eternitywall.com`).
+- **OpenTimestamps (`.ots`):** `SHA256SUMS.txt.ots` certifies `SHA256SUMS.txt` (SHA-256 `85580fb932da65036a1701a3b46eb80e193b4eb392a510899ef5774f380a6821`) — **Confirmed in Bitcoin block #980991 at `2026-12-20 23:33:28 UTC`** (block `00000000000000000001f8dbeccca6da06e55ce25d061e5807731c3aa692464e`).
+- **OpenTimestamps (`.ots`):** `nonequilibrium_mermin_wagner_dissipation_floor_v1.pdf.ots` certifies `nonequilibrium_mermin_wagner_dissipation_floor_v1.pdf` (SHA-256 `884870443b93080ee68725c3cf8e80d24511d0fc67a0f4f8c85656f59f821db9`) — **Confirmed in Bitcoin block #980991 at `2026-12-20 23:33:28 UTC`** (block `00000000000000000001f8dbeccca6da06e55ce25d061e5807731c3aa692464e`).
 
 ## Public Links & Third-Party Web Archives
 - **Zenodo:** https://doi.org/10.5281/zenodo.25465773
