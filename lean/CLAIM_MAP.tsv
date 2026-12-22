@@ -1,0 +1,88 @@
+paper_claim	paper_section	lean_declaration	scope_class	scope_notes	comparator
+Theorem 3.1(1)	Section 3	NoneqMW.theorem_3_1_1	PROVED	D S = F^(h) - V at every configuration of unit spins.	yes
+Theorem 3.1(2)	Section 3	NoneqMW.theorem_3_1_2	PROVED	m^2 <= chi I for every real wavevector and every sign of m, with both consequences.	yes
+Theorem 3.1(3), identity	Section 3	NoneqMW.theorem_3_1_3_identity	PROVED	D I = K + h m + P at every wavevector of the box.	yes
+Theorem 3.1(3), quadratic bound	Section 3	NoneqMW.theorem_3_1_3_bound	PROVED	At every wavevector of the box: the bound for I with any Kbar >= max(K, 0). The radicand is nonnegative.	yes
+Theorem 3.1(3), stiffness	Section 3	NoneqMW.theorem_3_1_3_stiffness	PROVED	K <= abs(K) <= C_avg k^2 and C_avg <= C_sharp.	yes
+Theorem 3.1(3), exchange	Section 3	NoneqMW.theorem_3_1_3_exchange	PROVED	On a lattice with side L >= 2, C_sharp = abs(J) for nearest-neighbour exchange with arbitrary on-site couplings, which drop out of K.	yes
+Theorem 3.1(4)	Section 3	NoneqMW.theorem_3_1_4	PROVED	The Killing-field norm identity and its bound.	yes
+Theorem 3.1(5), Brillouin zone	Section 3	NoneqMW.theorem_3_1_5_zone	PROVED	Every reciprocal-lattice wavevector 2 pi z/L in (-pi, pi]^d has exactly one representative.	no
+Theorem 3.1(5), susceptibility	Section 3	NoneqMW.theorem_3_1_5_chi	PROVED	First Parseval inequality with M >= 1 spins on a site.	yes
+Theorem 3.1(5), current spectrum	Section 3	NoneqMW.theorem_3_1_5_Sv	PROVED	Second Parseval inequality with sigma_fluct, for M >= 1 spins on a site.	yes
+Theorem 3.1(5), O(2) with one layer	Section 3	NoneqMW.theorem_3_1_5_one_layer	PROVED	sigma_fluct is the expected spatial variance of the angular velocities divided by D, and it equals the normalized sum of the spectrum over k != 0.	yes
+Theorem 3.1(5), uniform rotation	Section 3	NoneqMW.theorem_3_1_5_uniform	PROVED	For n = 2 and one layer: if all spins have the same angular velocity almost surely, then sigma_fluct = 0.	no
+Theorem 3.1(5), two layers	Section 3	NoneqMW.theorem_3_1_5_two_layers	PROVED	For n = 2 and two layers with the constant angular velocities Omega and -Omega: zero spectrum at every k != 0 of the zone, and sigma_fluct = Omega^2/D.	no
+Theorem 3.1(5), n = 3	Section 3	NoneqMW.theorem_3_1_5_strict	PROVED	For n = 3 there are a unit spin and a unit tangent velocity that all Killing projections miss.	no
+Lemma 3.2	Section 3	NoneqMW.lemma_3_2	PROVED	The water-filling inequality and its case of equality.	yes
+Theorem 3.3, uniform stiffness hypothesis	Section 3	NoneqMW.theorem_3_3_uniform	PROVED	A uniform bound K <= g with g >= 0 gives the stiffness hypothesis used below.	no
+Theorem 3.3, limsup stiffness hypothesis	Section 3	NoneqMW.theorem_3_3_limsup	PROVED	If the iterated limsup of sup K/k^2 is at most a number C_F > 0, the stiffness hypothesis used below holds with C_F k^2.	yes
+Theorem 3.3, stiffness from C_avg	Section 3	NoneqMW.theorem_3_3_CFavg	PROVED	If the iterated limsup of C_avg is at most a number C_F > 0, the stiffness hypothesis used below holds with C_F k^2.	no
+Theorem 3.3(1)	Section 3	NoneqMW.theorem_3_3_1	PROVED	The two-dimensional bound for M layers.	yes
+Theorem 3.3(1), inverted	Section 3	NoneqMW.theorem_3_3_1_inverse	PROVED	Under the hypotheses of Theorem 3.3(1) (two dimensions, M layers, order m in (0, 1), stiffness at most C_F k^2): if the limiting dissipation is a finite number sigma, then sigma > 0 and m^2 has the logarithmic upper bound.	yes
+Theorem 3.3(1), sigma to 0	Section 3	NoneqMW.theorem_3_3_1_equilibrium	PROVED	The upper bound for m^2 tends to 0 with the dissipation.	no
+Theorem 3.3(1), m to 1	Section 3	NoneqMW.theorem_3_3_1_large_m	PROVED	The asymptotic form of the bound as m tends to 1.	no
+Theorem 3.3(2), family	Section 3	NoneqMW.theorem_3_3_2_family	PROVED	The inequality with c1(U) for every x_* > 0.	no
+Theorem 3.3(2), tail	Section 3	NoneqMW.theorem_3_3_2_tail	PROVED	c1(infinity) - c1(U) <= 1/U for every U > 0.	no
+Theorem 3.3(2), c1(infinity)	Section 3	NoneqMW.theorem_3_3_2_c1	PROVED	c1(U) tends to Gamma(1/4)^2/(3 sqrt(pi)).	no
+Theorem 3.3(2), decimals	Section 3	NoneqMW.theorem_3_3_2_value	PROVED	c1(infinity) = 2.47210 to five decimals.	no
+Theorem 3.3(2)	Section 3	NoneqMW.theorem_3_3_2	PROVED	The one-dimensional bound for M layers with the exact cutoff.	yes
+Theorem 3.3(2), small m	Section 3	NoneqMW.theorem_3_3_2_small_m	PROVED	The asymptotic form of the bound for small m, M = 1.	no
+Theorem 3.3(2), scaling limit	Section 3	NoneqMW.theorem_3_3_2_scaling	PROVED	The bound for M = 1 has the same asymptotic form as for small m if D/(C_F Lambda) is small against (1 - m^2)/((n-1) m^2).	no
+Theorem 3.3(2), coefficient	Section 3	NoneqMW.theorem_3_3_2_coefficient	PROVED	The coefficient is 0.0404379 up to 0.00000005.	no
+Theorem 3.3(3), decay	Section 3	NoneqMW.theorem_3_3_3_decay	PROVED	In one dimension with one layer, decay of the angular derivatives with exponent nu in [2, 3) gives the power-law stiffness.	no
+Theorem 3.3(3), tail	Section 3	NoneqMW.theorem_3_3_3_tail	PROVED	I_gamma(infinity) - I_gamma(U) <= 1/((gamma - 1) U^(gamma - 1)) for every gamma > 1 and U > 0.	no
+Theorem 3.3(3), nu in (2, 3)	Section 3	NoneqMW.theorem_3_3_3_power	PROVED	The power-law bound in one dimension with one layer, for stiffness at most C k^gamma with 1 < gamma < 2.	yes
+Theorem 3.3(3), nu = 2	Section 3	NoneqMW.theorem_3_3_3_linear	PROVED	The marginal bound in one dimension with one layer, for stiffness at most C k.	yes
+Theorem 3.3(3), decay at nu = d + 2	Section 3	NoneqMW.theorem_3_3_3_decay_log	PROVED	In one and two dimensions with one layer, decay of the angular derivatives with exponent d + 2 gives the logarithmic stiffness.	no
+Theorem 3.3(3), monotone	Section 3	NoneqMW.theorem_3_3_3_monotone	PROVED	x(k) increases strictly on (0, Lambda].	no
+Theorem 3.3(3), (d, nu) = (2, 4)	Section 3	NoneqMW.theorem_3_3_3_log_two	PROVED	The double-exponential bound in two dimensions with one layer, for the logarithmic stiffness. It is strictly positive, and 0 < k_0 < Lambda.	yes
+Theorem 3.3(3), (d, nu) = (1, 3)	Section 3	NoneqMW.theorem_3_3_3_log_one	PROVED	The log-corrected algebraic bound in one dimension with one layer, for the logarithmic stiffness and every delta in (0, 1). It is strictly positive.	yes
+Theorem 3.3(4), kernel	Section 3	NoneqMW.theorem_3_3_4_real	PROVED	The torus kernel is real.	no
+Theorem 3.3(4), kernel positive	Section 3	NoneqMW.theorem_3_3_4_positive	PROVED	The torus kernel is strictly positive.	no
+Theorem 3.3(4), packing	Section 3	NoneqMW.theorem_3_3_4_packing	PROVED	Hard-core exclusion bounds the packing density, uniformly in N and h.	yes
+Theorem 3.3(4), stiffness from C_avg	Section 3	NoneqMW.theorem_3_3_4_CFavg	PROVED	If the iterated limsup of C_avg is at most a number C_F > 0, the stiffness hypothesis for fluids holds with C_F.	no
+Theorem 3.3(4), finite C_sharp	Section 3	NoneqMW.theorem_3_3_4_CFsharp	PROVED	Hard core, finite range and bounded angular derivatives bound C_sharp.	no
+Theorem 3.3(4), hard core, d = 2	Section 3	NoneqMW.theorem_3_3_4_hard_two	PROVED	The hard-core bound in two dimensions. M_Lambda is a bound for the packing density, as the packing theorem gives it.	yes
+Theorem 3.3(4), hard core, d = 1	Section 3	NoneqMW.theorem_3_3_4_hard_one	PROVED	The hard-core bound in one dimension, with the same M_Lambda.	yes
+Theorem 3.3(4), soft core, moments	Section 3	NoneqMW.theorem_3_3_4_moment	PROVED	The Hoelder bound for the transverse density.	no
+Theorem 3.3(4), soft core, d = 2	Section 3	NoneqMW.theorem_3_3_4_soft	PROVED	The strictly positive bound for the density-weighted dissipation.	yes
+Corollary 3.4, bound	Section 3	NoneqMW.corollary_3_4_bound	PROVED	The bound on the full Brillouin zone of the square lattice with one layer, if K is at most C_F times the nearest-neighbour dispersion.	yes
+Corollary 3.4, exchange	Section 3	NoneqMW.corollary_3_4_exchange	PROVED	For J > 0, nearest-neighbour exchange on the square lattice obeys K <= J times the nearest-neighbour dispersion at every wavevector of the zone. This is the dispersion bound with C_F = J.	no
+Corollary 3.4, comparison	Section 3	NoneqMW.corollary_3_4_tighter	PROVED	The bound on the zone is at least the bound on an inscribed disk.	no
+Corollary 3.4, amplification	Section 3	NoneqMW.corollary_3_4_ratio	PROVED	The ratio of the two bounds tends to 1024/Lambda^4 as alpha tends to infinity.	yes
+Corollary 3.4, asymptotics	Section 3	NoneqMW.corollary_3_4_asymptotics	PROVED	For large alpha the bound is 512 (n-1) C_F/pi exp(-2 alpha) with relative error O(alpha exp(-alpha)).	no
+Corollary 3.4, explicit bound	Section 3	NoneqMW.corollary_3_4_explicit	PROVED	For one layer and K at most C_F times the nearest-neighbour dispersion: the asymptotic lower bound for the limiting dissipation, for alpha >= A. Here c and A do not depend on the system.	yes
+Corollary 3.4, Green's function	Section 3	NoneqMW.corollary_3_4_green	PROVED	The square-lattice Green's function: ln(32/delta)/(4 pi) + O(delta ln delta).	no
+Corollary 3.4, constants	Section 3	NoneqMW.corollary_3_4_constants	PROVED	1024/pi^4 is 10.512366 and 64/pi^2 is 6.484556, both up to 0.0000005. The latter is 1024/Lambda^4 at the equal-area radius.	yes
+Corollary 3.4, equal area	Section 3	NoneqMW.corollary_3_4_equal_area	PROVED	The disk of radius 2 sqrt(pi) has the area of the zone and is not inscribed.	no
+Corollary 3.4, m = 0.50	Section 3	NoneqMW.corollary_3_4_m050	PROVED	The ratio of the bound on the zone to the bound on the disk of radius pi is 10.51 up to 0.005 for C_F = D = 1, n = 2.	no
+Corollary 3.4, m = 0.90	Section 3	NoneqMW.corollary_3_4_m090	PROVED	The ratio of the bound on the zone to the bound on the disk of radius pi is 6.47 up to 0.005 for C_F = D = 1, n = 2.	no
+Corollary 3.4, m = 0.95	Section 3	NoneqMW.corollary_3_4_m095	PROVED	The ratio of the bound on the zone to the bound on the disk of radius pi is 3.04 up to 0.005 for C_F = D = 1, n = 2.	no
+Corollary 3.4, matching	Section 3	NoneqMW.corollary_3_4_matching	PROVED	As alpha tends to infinity, sigma_disk is asymptotically (n-1) D^2 x_*^2/(8 pi C_F).	no
+Corollary 3.4, optimum of the disk	Section 3	NoneqMW.corollary_3_4_optimum	PROVED	The disk bound is the maximum over x_* and is attained at the printed x_*.	no
+Corollary 3.4, length scale	Section 3	NoneqMW.corollary_3_4_length	PROVED	The formula for L_*.	no
+Theorem 3.5	Section 3	NoneqMW.theorem_3_5	PROVED	In one and two dimensions there is no spontaneous order if K <= C_F k^2 and S_v <= C_v k^2 for small k, uniformly in the system, and the number of layers is bounded.	yes
+Theorem 3.5, bond currents	Section 3	NoneqMW.theorem_3_5_bond	PROVED	If the projected velocities are lattice divergences of finitely many scalar bond currents with bounded spectrum, then S_v <= C k^2 at the wavevectors of the box, where C depends only on the number, the range and the spectral bound of the bonds.	no
+Theorem 3.5, vector currents	Section 3	NoneqMW.theorem_3_5_vector	PROVED	On a ring of 2n sites there are fixed unit spins and random tangent velocities that are divergences of vector bond currents with bounded spectrum, while the projected velocities have the spectrum 1 + cos k. So conservation of ambient vector currents alone does not give S_v = O(k^2).	no
+Theorem 3.6(1)	Section 3	NoneqMW.theorem_3_6_1	PROVED	In a stationary state of a lattice with n = 2 and one layer the powers of all modes add up to zero.	yes
+Theorem 3.6(1), several layers	Section 3	NoneqMW.theorem_3_6_1_layers	PROVED	For n = 2, in a stationary state, the layer-resolved powers of all modes and layers add up to zero.	no
+Theorem 3.6(1), any layer basis	Section 3	NoneqMW.theorem_3_6_1_basis	PROVED	For n = 2, in a stationary state, the powers of all modes add up to zero in every orthonormal basis of the layers, which may depend on the wavevector.	yes
+Theorem 3.6(1), contractions	Section 3	NoneqMW.theorem_3_6_1_contractions	PROVED	The sum over layer-averaged modes contains the contractions between layers.	no
+Theorem 3.6(1), balance	Section 3	NoneqMW.theorem_3_6_1_balance	PROVED	For n = 2 and one layer: in a stationary state the positive and the negative powers have equal totals, and if one power is positive, then another one is negative.	no
+Theorem 3.6(2), full torus	Section 3	NoneqMW.theorem_3_6_2_torus	PROVED	In a stationary fluid on the full torus the real-space sum is the information flow, in both forms.	yes
+Theorem 3.6(2), marginal current	Section 3	NoneqMW.theorem_3_6_2_marginal	PROVED	In a stationary fluid the marginal positional current has divergence zero.	no
+Theorem 3.6(2), hard core, added boundary condition	Section 3	NoneqMW.theorem_3_6_2_hard	PROVED	In a stationary fluid on the hard-core domain with 0 < r_hc < L/2 the real-space sum is again the information flow, in both forms, if the positional current is bounded and extends continuously to every single-contact configuration with zero normal component. In the second form the integral over the angles is taken first.	yes
+Theorem 3.6(2), entropy balance	Section 3	NoneqMW.theorem_3_6_2_entropy	PROVED	s_theta = sigma_theta - I, and a negative s_theta certifies I > sigma_theta >= 0. The hypothesis hI is the first conclusion of the theorems on the full torus and on hard cores.	yes
+Theorem 3.6(2), total balance	Section 3	NoneqMW.theorem_3_6_2_total	PROVED	s_r = sigma_r + I, and the two rates add up to sigma_tot >= 0, for every constant positive definite diffusion matrix D_r on the positions. The hypothesis hI is as before, and hv says that the positional velocity is square integrable.	yes
+Theorem 3.7(1), bound	Section 3	NoneqMW.theorem_3_7_1_bound	PROVED	Let a, D > 0, 0 < chi < D/a and S_v >= 0. The Cramer-Rao inequality and the quadratic bound can hold together at susceptibility chi exactly if S_v >= S_bound.	yes
+Theorem 3.7(1), Lyapunov equation	Section 3	NoneqMW.theorem_3_7_1_lyapunov	PROVED	A centred Gaussian density with positive definite covariance matrix is stationary exactly when this matrix solves the Lyapunov equation.	no
+Theorem 3.7(1), Gaussian law	Section 3	NoneqMW.theorem_3_7_1_gauss	PROVED	Mass, mean and covariance of the Gaussian density.	no
+Theorem 3.7(1), minimum	Section 3	NoneqMW.theorem_3_7_1_minimum	PROVED	Let a, D > 0, 0 < chi < D/a and c = D/chi - a. Among all nondegenerate centred Gaussian stationary states with variance chi of the first mode, the least current variance is 4 D c.	yes
+Theorem 3.7(1), construction	Section 3	NoneqMW.theorem_3_7_1_construction	PROVED	For a, D > 0, 0 < chi < D/a, b > 2c and g > 0 the printed parameters attain the minimum. The drift matrix is stable, and there is exactly one nondegenerate centred Gaussian stationary state.	yes
+Theorem 3.7(1), ratio	Section 3	NoneqMW.theorem_3_7_1_ratio	PROVED	With R = a chi/D in (0, 1) the ratio is (1 - R)/4 and its inverse 4/(1 - R).	yes
+Theorem 3.7(1), limit	Section 3	NoneqMW.theorem_3_7_1_limit	PROVED	The ratio tends to 1/4 as R tends to 0.	yes
+Theorem 3.7(2), drift matrix	Section 3	NoneqMW.theorem_3_7_2_matrix	PROVED	The derivative of the two-layer drift at the aligned state acts on the symmetric and antisymmetric modes as -A(k), with A(k) upper triangular, rows (lambda_k, 2 alpha) and (0, lambda_k + 2 gamma).	yes
+Theorem 3.7(2), dispersion	Section 3	NoneqMW.theorem_3_7_2_dispersion	PROVED	For J > 0 the dispersion is positive at nonzero wavevectors of the zone.	no
+Theorem 3.7(2), covariance	Section 3	NoneqMW.theorem_3_7_2_covariance	PROVED	For positive dispersion, gamma > 0 and D > 0 the Lyapunov equation has exactly one solution. It is positive definite and has the printed first entry.	yes
+Theorem 3.7(2), infrared limit	Section 3	NoneqMW.theorem_3_7_2_infrared	PROVED	The asymptotic form of this first entry as k tends to 0, for J, gamma, D > 0.	yes
+Example (not in the paper)	none	NoneqMW.example_lattice_hypotheses	PROVED	There is an admissible lattice family with order m in (0, 1), K = 0 and finite limiting dissipation, so the hypotheses of the lattice bounds hold together. The proof takes independent spins, a tilted density and zero drift. This density is in general not stationary (it is at h = D), and the bounds do not ask for it.	yes
