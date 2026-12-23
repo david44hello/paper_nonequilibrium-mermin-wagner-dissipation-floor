@@ -1,0 +1,95 @@
+# Kernel axiom audit
+
+Lean reported dependencies for 87 distinct declarations in 87 mapped rows of CLAIM_MAP.tsv. Rows without a declaration: 0.
+
+The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. CLAIM_MAP.tsv describes the scope of each statement.
+
+| Lean declaration | CLAIM_MAP.tsv lines | Kernel axioms |
+| --- | --- | --- |
+| `NoneqMW.corollary_3_4_asymptotics` | 53 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_bound` | 49 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_constants` | 56 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_equal_area` | 57 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_exchange` | 50 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_explicit` | 54 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_green` | 55 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_length` | 63 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_m050` | 58 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_m090` | 59 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_m095` | 60 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_matching` | 61 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_optimum` | 62 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_ratio` | 52 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.corollary_3_4_tighter` | 51 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.example_lattice_hypotheses` | 88 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.lemma_3_2` | 16 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_1` | 2 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_2` | 3 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_3_bound` | 5 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_3_exchange` | 7 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_3_identity` | 4 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_3_stiffness` | 6 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_4` | 8 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_Sv` | 11 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_chi` | 10 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_one_layer` | 12 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_strict` | 15 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_two_layers` | 14 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_uniform` | 13 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_1_5_zone` | 9 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_1` | 20 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_1_equilibrium` | 22 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_1_inverse` | 21 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_1_large_m` | 23 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2` | 28 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_c1` | 26 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_coefficient` | 31 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_family` | 24 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_scaling` | 30 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_small_m` | 29 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_tail` | 25 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_2_value` | 27 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_decay` | 32 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_decay_log` | 36 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_linear` | 35 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_log_one` | 39 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_log_two` | 38 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_monotone` | 37 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_power` | 34 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_3_tail` | 33 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_CFavg` | 43 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_CFsharp` | 44 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_hard_one` | 46 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_hard_two` | 45 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_moment` | 47 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_packing` | 42 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_positive` | 41 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_real` | 40 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_4_soft` | 48 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_CFavg` | 19 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_limsup` | 18 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_3_uniform` | 17 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_5` | 64 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_5_bond` | 65 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_5_vector` | 66 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_1` | 67 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_1_balance` | 71 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_1_basis` | 69 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_1_contractions` | 70 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_1_layers` | 68 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_2_entropy` | 75 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_2_hard` | 74 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_2_marginal` | 73 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_2_torus` | 72 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_6_2_total` | 76 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_bound` | 77 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_construction` | 81 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_gauss` | 79 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_limit` | 83 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_lyapunov` | 78 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_minimum` | 80 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_1_ratio` | 82 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_2_covariance` | 86 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_2_dispersion` | 85 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_2_infrared` | 87 | `Classical.choice`, `Quot.sound`, `propext` |
+| `NoneqMW.theorem_3_7_2_matrix` | 84 | `Classical.choice`, `Quot.sound`, `propext` |
