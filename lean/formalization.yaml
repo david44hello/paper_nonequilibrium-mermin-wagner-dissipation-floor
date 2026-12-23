@@ -1,0 +1,463 @@
+version: v0.4
+project:
+  name: >-
+    Lower bounds for the entropy production of continuous-spin order in one and two dimensions
+  description: >-
+    Forty-three compared theorems on O(n) spins, n >= 2, on periodic lattices and in off-lattice
+    fluids whose states need not be in thermal equilibrium. A state is a positive density on a
+    product of spheres and a space of positions. Its probability current, its score and their
+    Fourier modes are defined from the density and the drift. (1) At every finite size: the identity
+    between score, drift and current, the Cramer-Rao bound m^2 <= chi I, the bound of I through the
+    stiffness and the current spectrum at the wavevectors of the box, and, on lattices, two Parseval
+    inequalities. (2) For the iterated limsup, first over large systems and then over fields h -> 0+,
+    and for order m in (0, 1): on lattices in one and two dimensions
+    with a fixed number of layers, whose stiffness is at most C |k|^2 at small wavevectors, the
+    mean-subtracted orientational entropy production per spin is at least an explicit positive
+    number. With one layer this is also proved in one dimension for stiffness at most C |k|^gamma
+    with 1 <= gamma < 2, and in one and two dimensions for stiffness at most C |k|^2 with a
+    logarithmic factor. In fluids in one and two dimensions whose stiffness is at most C |k|^2 and
+    whose packing density is bounded, as hard cores give it, the orientational entropy production
+    per particle has such a bound. For soft-core fluids in two dimensions the bound is for the
+    density-weighted dissipation. It needs bounds for the averaged stiffness constant and for the
+    transverse local density. On the square lattice with one layer, if the stiffness is at most C
+    times the nearest-neighbour dispersion, the ratio of the resulting bound to that for the disk of
+    radius pi tends to 1024/pi^4 as alpha = 4 pi C (1 - m^2)/((n - 1) D m^2) tends to infinity. (3)
+    On lattices in one and two dimensions with a bounded number of layers there is no order if the
+    stiffness and the current spectrum are at most C |k|^2 at small wavevectors, uniformly in the
+    size and the field. (4) For n = 2 and a stationary state on a lattice the stabilization powers
+    add up to zero over all wavevectors and any orthonormal basis of the layers. In a stationary
+    fluid on the full torus, or on a hard-core domain with the boundary condition described under
+    fidelity.divergences, the corresponding sum over the particles is the information flow from
+    positions to angles. (5) For susceptibility 0 < chi < D/a a linear Gaussian system with two
+    modes reaches the quadratic bound up to the factor 4/(1 - R), where R = a chi/D, and, for
+    exchange J > 0, reciprocal coupling gamma > 0 and nonreciprocal coupling alpha != 0, the
+    linearization of two nonreciprocal XY layers has enhanced infrared fluctuations. No outside
+    result is assumed. The facts that the paper quotes, such as the expansion of the Green's
+    function of the square lattice, are proved in the library.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math-ph, cond-mat.stat-mech]
+  msc2020: [82C22, 82C31, 82B20, 60J60]
+sources:
+- title: "2D Flocks and Spins Beat Mermin–Wagner (1966) Only Above an Exact Dissipation Floor"
+  authors: [Dave Goel]
+  id: "10.5281/zenodo.25465772"
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25465772
+  relationship: formalizes
+  note: >-
+    Preprint, December 20, 2026. The formalization covers Theorems 3.1, 3.3, 3.5, 3.6 and 3.7,
+    Lemma 3.2 and Corollary 3.4. The numbers are those of the first version
+    (doi:10.5281/zenodo.25465773). For Theorem 3.6(2) on hard-core domains see
+    fidelity.divergences.
+- title: "Absence of ferromagnetism or antiferromagnetism in one- or two-dimensional isotropic Heisenberg models"
+  authors: [N. D. Mermin, H. Wagner]
+  id: "10.1103/PhysRevLett.17.1133"
+  type: paper
+  location: https://doi.org/10.1103/PhysRevLett.17.1133
+  relationship: background
+  note: >-
+    Phys. Rev. Lett. 17 (1966), 1133-1136. The equilibrium theorem.
+- title: "Existence of long-range order in one and two dimensions"
+  authors: [P. C. Hohenberg]
+  id: "10.1103/PhysRev.158.383"
+  type: paper
+  location: https://doi.org/10.1103/PhysRev.158.383
+  relationship: background
+  note: >-
+    Phys. Rev. 158 (1967), 383-386. The equilibrium theorem for superfluids and crystals.
+- title: "Thermodynamics with continuous information flow"
+  authors: [Jordan M. Horowitz, Massimiliano Esposito]
+  id: "10.1103/PhysRevX.4.031015"
+  type: paper
+  location: https://doi.org/10.1103/PhysRevX.4.031015
+  relationship: background
+  note: >-
+    Phys. Rev. X 4 (2014), 031015. The information flow of Theorem 3.6(2) and its sign
+    convention. The library proves the identities that it uses.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Lower bounds for the entropy production of continuous-spin order in one and two dimensions
+  abstract: >-
+    Machine-checked proofs that spontaneous order of O(n) spins in one and two dimensions needs
+    entropy production if the stiffness is at most quadratic in the wavevector: explicit lower
+    bounds for lattices with a fixed number of layers and for fluids with bounded packing density,
+    and a bound for the density-weighted dissipation of two-dimensional soft-core fluids whose
+    transverse local density is bounded. On such lattices with a bounded number of layers, a current
+    spectrum of order |k|^2 excludes order at any dissipation. In a stationary O(2) lattice system
+    the stabilization powers add up to zero over all wavevectors and any orthonormal basis of the layers.
+    A linear Gaussian system with two modes reaches the quadratic bound up to a factor 4/(1 - R),
+    where 0 < R < 1 is the suppression ratio a chi/D.
+status:
+  completeness: complete
+  scope: >-
+    The compared theorems state the main results of Section 3 of the paper: Theorems 3.1, 3.3,
+    3.5, 3.6 and 3.7, Lemma 3.2 and Corollary 3.4. The library proves further parts of these
+    results. CLAIM_MAP.tsv lists all of them. The simulations and numerical benchmarks of
+    Sections 4 and 5 are not formalized. RegistryChallenge.lean has one open proof for each
+    compared theorem. No other file has open proofs.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude]
+    tool_setup: "Written with the help of AI: Claude wrote the Lean files."
+fidelity:
+  divergences: >-
+    Theorem 3.6(2) on hard-core domains is not the statement that the first version of the paper
+    prints. That version asks for a pointwise no-flux condition on the boundary. Lean assumes that
+    the core diameter is less than half the side of the box, that the positional current is bounded,
+    and that it extends continuously to every configuration with exactly one contact, with no normal
+    component there. In the final integral the angles are integrated first. The balance for the
+    positional entropy production assumes that the positional velocity is square integrable, which
+    the first version does not say. Version 2 of the paper prints both conditions as Lean uses them.
+    The constant C_sharp takes the supremum over all spin configurations and
+    the essential supremum over the auxiliary variables. The paper takes the supremum over the
+    support of the law, and the two can differ on sets of measure zero. The model has no topology on
+    these variables. If the support has full measure, the essential supremum is at most the paper's
+    supremum. The finiteness of C_sharp in Theorem 3.3(4) is a statement about the essential
+    supremum. Among the results on spin systems, stationarity is assumed only in Theorem 3.6.
+    Theorem 3.7 speaks about stationary states of linear Gaussian systems. The stiffness hypotheses
+    of Theorem 3.3 have the limsup form, and a uniform bound by a nonnegative function is a special
+    case. Theorem 3.5 and Corollary 3.4 assume their bounds for all systems and all fields h > 0. In
+    Theorem 3.5 the number of layers may vary as long as it is bounded. The exact bound of Corollary
+    3.4 is the supremum over x_* > 0 of the inequality on the full Brillouin zone. The average of
+    the Stratonovich product in Theorem 3.6(2) is written through the current. The stochastic
+    differential equations themselves are not formalized. The theorems speak about densities and
+    their currents.
+review:
+  status: agent-reviewed
+  reviewers: []
+  notes: >-
+    The statements were compared with the paper, and the proofs were checked with Lean's kernel
+    and lake comparator.
+alignment:
+  namespace: NoneqMW
+  statements:
+  - source: "Theorem 3.1(1)"
+    lean: NoneqMW.theorem_3_1_1
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N >= 1: D S = F^(h) - V for the Fourier modes of score, drift with field, and velocity, at every
+      configuration of unit spins and every real wavevector.
+  - source: "Theorem 3.1(2)"
+    lean: NoneqMW.theorem_3_1_2
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N >= 1: m^2 <= chi I for every real wavevector and every sign of m. I = 0 implies m = 0, and
+      chi >= m^2/I if I > 0.
+  - source: "Theorem 3.1(3), identity"
+    lean: NoneqMW.theorem_3_1_3_identity
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N >= 1: D I = K + h m + P for the wavevectors of the periodic box.
+  - source: "Theorem 3.1(3), quadratic bound"
+    lean: NoneqMW.theorem_3_1_3_bound
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N >= 1, at the wavevectors of the box: the upper bound for I through the current spectrum and any
+      number that is at least max(K, 0). The radicand is proved to be nonnegative.
+  - source: "Theorem 3.1(3), stiffness"
+    lean: NoneqMW.theorem_3_1_3_stiffness
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N >= 1 and d >= 1: K <= |K| <= C_avg |k|^2 and C_avg <= C_sharp, where C_sharp may be infinite.
+  - source: "Theorem 3.1(3), nearest-neighbour exchange"
+    lean: NoneqMW.theorem_3_1_3_exchange
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      On a lattice with side at least 2, dimension at least 1 and at least one spin on a site:
+      C_sharp = |J| for exchange J of either sign plus an arbitrary coupling among the spins of
+      one site, and this coupling does not change K.
+  - source: "Theorem 3.1(4)"
+    lean: NoneqMW.theorem_3_1_4
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The norm identity for the Killing fields at a unit vector s and a tangent vector v, with
+      its upper bound.
+  - source: "Theorem 3.1(5), susceptibility"
+    lean: NoneqMW.theorem_3_1_5_chi
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The first Parseval inequality, for M >= 1 spins on every site. The sum runs over the
+      nonzero wavevectors of the Brillouin zone, each counted once.
+  - source: "Theorem 3.1(5), current spectrum"
+    lean: NoneqMW.theorem_3_1_5_Sv
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The second Parseval inequality, with the mean-subtracted dissipation sigma_fluct.
+  - source: "Theorem 3.1(5), n = 2 and one layer"
+    lean: NoneqMW.theorem_3_1_5_one_layer
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      sigma_fluct is the expected spatial variance of the angular velocities divided by D, and
+      the second Parseval inequality is an equality.
+  - source: "Lemma 3.2"
+    lean: NoneqMW.lemma_3_2
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The water-filling inequality and the only value of s with equality.
+  - source: "Theorem 3.3, stiffness hypothesis"
+    lean: NoneqMW.theorem_3_3_limsup
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For a lattice family: if the iterated limsup of sup K/|k|^2 over 0 < |k| <= Lambda is at most a number C_F > 0,
+      then the hypothesis StiffAt of the bounds holds with C_F |k|^2.
+  - source: "Theorem 3.3(1)"
+    lean: NoneqMW.theorem_3_3_1
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension two, M layers, order m in (0, 1), stiffness at most C_F |k|^2 for |k| <= Lambda
+      <= pi. The exponential lower bound for the iterated limsup of sigma_fluct.
+  - source: "Theorem 3.3(1), inverted"
+    lean: NoneqMW.theorem_3_3_1_inverse
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Under the same hypotheses: if the limiting dissipation is a real number sigma, then
+      sigma > 0 and m^2 obeys the logarithmic upper bound.
+  - source: "Theorem 3.3(2)"
+    lean: NoneqMW.theorem_3_3_2
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension one, M layers. The algebraic lower bound with the finite cutoff Lambda, where
+      c_1(infinity) is written as Gamma(1/4)^2/(3 sqrt(pi)).
+  - source: "Theorem 3.3(3), nu in (2, 3)"
+    lean: NoneqMW.theorem_3_3_3_power
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension one, one layer, stiffness at most C |k|^gamma with gamma in (1, 2). The bound is
+      stated under this stiffness hypothesis.
+  - source: "Theorem 3.3(3), nu = 2"
+    lean: NoneqMW.theorem_3_3_3_linear
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension one, one layer, stiffness at most C |k|.
+  - source: "Theorem 3.3(3), (d, nu) = (2, 4)"
+    lean: NoneqMW.theorem_3_3_3_log_two
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension two, one layer, stiffness at most C |k|^2 ln(e Lambda/|k|). The double
+      exponential bound is strictly positive, and 0 < k_0 < Lambda.
+  - source: "Theorem 3.3(3), (d, nu) = (1, 3)"
+    lean: NoneqMW.theorem_3_3_3_log_one
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension one, one layer, the same logarithmic stiffness. A strictly positive algebraic
+      bound for every delta in (0, 1).
+  - source: "Theorem 3.3(4), packing"
+    lean: NoneqMW.theorem_3_3_4_packing
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Hard-core exclusion bounds the packing density by one number for all systems of the
+      family.
+  - source: "Theorem 3.3(4), hard core, d = 2"
+    lean: NoneqMW.theorem_3_3_4_hard_two
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N_i >= 1, the bound for sigma_s if the stiffness is at most C_F |k|^2 and the packing density is at most
+      M_Lambda. The packing theorem
+      gives such a number for hard cores.
+  - source: "Theorem 3.3(4), hard core, d = 1"
+    lean: NoneqMW.theorem_3_3_4_hard_one
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The same in dimension one, also for N_i >= 1.
+  - source: "Theorem 3.3(4), soft core, d = 2"
+    lean: NoneqMW.theorem_3_3_4_soft
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For N_i >= 1, a strictly positive bound for the density-weighted dissipation, not for sigma_s, from
+      bounds for the iterated limsup of C_avg and of the transverse local density.
+  - source: "Corollary 3.4, bound"
+    lean: NoneqMW.corollary_3_4_bound
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension two, one layer, K at most C_F times the nearest-neighbour dispersion on the whole
+      zone.
+      The bound is the supremum over x_* > 0 of the inequality on the zone.
+  - source: "Corollary 3.4, amplification"
+    lean: NoneqMW.corollary_3_4_ratio
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The ratio of the bound on the zone to the bound on the disk of radius Lambda tends to
+      1024/Lambda^4 as alpha tends to infinity.
+  - source: "Corollary 3.4, explicit bound"
+    lean: NoneqMW.corollary_3_4_explicit
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Under the hypotheses of the bound on the zone and for alpha >= A: the asymptotic lower bound
+      for the limiting dissipation with relative error c alpha exp(-alpha). The constants c and A do
+      not depend on the family.
+  - source: "Corollary 3.4, constants"
+    lean: NoneqMW.corollary_3_4_constants
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The decimals of 1024/pi^4 and 64/pi^2, with an error of at most 0.0000005.
+  - source: "Theorem 3.5"
+    lean: NoneqMW.theorem_3_5
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      Dimension one or two, a bounded number of layers, K <= C_F |k|^2 and S_v <= C_v |k|^2 for
+      0 < |k| <= Lambda_0. The iterated limsup of |m| is 0. No sign of m is assumed.
+  - source: "Theorem 3.6(1)"
+    lean: NoneqMW.theorem_3_6_1
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      n = 2 and one layer. The hypotheses are the stationary equation for every value of the
+      auxiliary variables and a density that is twice continuously differentiable in the spins.
+  - source: "Theorem 3.6(1), any layer basis"
+    lean: NoneqMW.theorem_3_6_1_basis
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The same, under the same hypotheses, for M >= 1 layers and every orthonormal basis of the layers. The basis may depend on
+      the wavevector.
+  - source: "Theorem 3.6(2), full torus"
+    lean: NoneqMW.theorem_3_6_2_torus
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      n = 2. The integrability conditions of the paper are fields of StationaryFluid. Both forms
+      of the information flow.
+  - source: "Theorem 3.6(2), hard core, with a more detailed boundary condition"
+    lean: NoneqMW.theorem_3_6_2_hard
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The boundary condition differs from the one that the first version of the paper prints. See
+      fidelity.divergences.
+  - source: "Theorem 3.6(2), entropy balance"
+    lean: NoneqMW.theorem_3_6_2_entropy
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      In a stationary fluid. The hypothesis hI is the first conclusion of the two theorems before this one. The balance
+      for the angles, and the consequence of a negative medium entropy production.
+  - source: "Theorem 3.6(2), total balance"
+    lean: NoneqMW.theorem_3_6_2_total
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The hypothesis hI is as before, and hv says that the positional velocity is square integrable.
+      The positional diffusivity is any constant positive definite matrix on all positional
+      coordinates.
+  - source: "Theorem 3.7(1), quadratic bound"
+    lean: NoneqMW.theorem_3_7_1_bound
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For a, D > 0, 0 < chi < D/a and a current variance S >= 0: the Cramer-Rao inequality and
+      the quadratic bound can hold together at susceptibility chi exactly if S >= S_bound(chi).
+  - source: "Theorem 3.7(1), minimum"
+    lean: NoneqMW.theorem_3_7_1_minimum
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For a, D > 0 and 0 < chi < D/a. The minimum is taken over all parameters g, e, b, all D_psi >= 0 and all nondegenerate
+      centred Gaussian stationary states with variance chi of the first mode.
+  - source: "Theorem 3.7(1), construction"
+    lean: NoneqMW.theorem_3_7_1_construction
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For a, D > 0, 0 < chi < D/a, every b > 2c and g > 0 the printed parameters are positive, trace and determinant of
+      the drift matrix are positive, there is exactly one nondegenerate centred Gaussian
+      stationary state, and it attains the minimum.
+  - source: "Theorem 3.7(1), ratio"
+    lean: NoneqMW.theorem_3_7_1_ratio
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The two ratios (1 - R)/4 and 4/(1 - R), with R = a chi/D in (0, 1).
+  - source: "Theorem 3.7(1), limit"
+    lean: NoneqMW.theorem_3_7_1_limit
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The ratio tends to 1/4 along every family of parameters with R -> 0 from above.
+  - source: "Theorem 3.7(2), drift matrix"
+    lean: NoneqMW.theorem_3_7_2_matrix
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The derivative of the nonlinear two-layer drift at the aligned state acts on the symmetric
+      and antisymmetric Fourier modes as -A(k), where A(k) is the upper-triangular matrix.
+  - source: "Theorem 3.7(2), covariance"
+    lean: NoneqMW.theorem_3_7_2_covariance
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      For positive dispersion, gamma > 0 and D > 0 the Lyapunov equation has exactly one solution.
+      It is positive definite and has the printed first entry.
+  - source: "Theorem 3.7(2), infrared limit"
+    lean: NoneqMW.theorem_3_7_2_infrared
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      The asymptotic form of this entry as k tends to 0, for d, J, gamma, D > 0.
+  - source: "Hypotheses of Theorems 3.1 and 3.3"
+    lean: NoneqMW.example_lattice_hypotheses
+    module: RegistryChallenge
+    status: proved
+    note: >-
+      An example, not a claim of the paper. There is an admissible lattice family with order m in
+      (0, 1), K = 0 and finite limiting dissipation. So the hypotheses of the lattice bounds hold
+      together. The proof takes independent spins with a tilted density and zero drift. In general
+      this density is not stationary (it is at the field h = D), and the bounds do not ask for it.
+acknowledgements: >-
+  Uses Mathlib v4.35.0, in particular the surface measure on spheres, Bochner integrals, the
+  Gamma and Beta functions, Poisson summation, dominated convergence and additive characters of
+  the integers modulo L.
