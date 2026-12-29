@@ -1,0 +1,1333 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,enumitem,graphicx,placeins,xcolor,microtype}
+\usepackage[margin=1in]{geometry}
+\usepackage{xurl}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+
+\hypersetup{
+  pdftitle={2D Flocks and Spins Must Dissipate Above an Explicit Floor to Beat Mermin-Wagner (1966)},
+  pdfauthor={Dave Goel}
+}
+\raggedbottom
+\graphicspath{{figures/}{./}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{question}[theorem]{Open Question}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\Sph}{\mathbb{S}}
+\newcommand{\BZ}{\mathrm{BZ}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\ii}{\mathrm{i}}
+\DeclareMathOperator{\arsinh}{arsinh}
+\DeclareMathOperator{\divg}{div}
+
+\title[The Dissipation That Order Requires]{2D Flocks and Spins Must Dissipate Above an Explicit Floor to Beat Mermin--Wagner (1966)}
+\author{Dave Goel}
+\subjclass[2020]{Primary 82C22; Secondary 82C31, 82B20, 60J60}
+\keywords{nonequilibrium Mermin--Wagner theorem, entropy production, continuous symmetry breaking, active flocking, nonreciprocal spin systems, Fokker--Planck equation}
+
+\dimen\footins=9.2in
+\skip\footins=6pt plus 4pt minus 2pt
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25465773}{December 20, 2026, 23:12 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/DNNXO.LOMKB}{mathpreprints.org/DNNXO.LOMKB}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+Hohenberg, Mermin and Wagner proved that a one- or two-dimensional system with short-range interactions cannot break a continuous internal symmetry in thermal equilibrium at positive temperature. Flocks and other driven systems seem to escape, and how far from equilibrium they must be to do so was open. We prove that the escape has a price. Under Langevin dynamics with independent white noise and smooth short-range forces that respect rotations of the spins, $O(n)$ spins with $n\ge2$ on a lattice and aligning particles with a hard core can order in these dimensions only if they produce entropy above an explicit positive rate, set by the degree of order, the noise, the stiffness of the forces and the packing. For particles in the plane that may overlap, a similar bound holds with a density weight, as long as the local density stays bounded on average. We assume neither detailed balance nor reciprocal forces. Dissipation alone is not enough: if the spectrum of the transverse probability current on a lattice vanishes at least quadratically at long wavelengths, uniformly in the system size and the aligning field, then no amount of dissipation produces order.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/DNNXO.LOMKB}{mathpreprints.org/DNNXO.LOMKB} and \href{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/main/timestamps}{timestamp proofs} on GitHub):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-20, 23:12 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25465773}{doi:10.5281/zenodo.25465773} (latest \href{https://doi.org/10.5281/zenodo.25465772}{25465772}) $\cdot$ \href{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/v1}{GitHub v1}
+\item \textbf{2026-12-23, 07:40 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25555098}{doi:10.5281/zenodo.25555098} $\cdot$ \href{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/v2}{GitHub v2} $\cdot$ \href{https://mathpreprints.org/DNNXO.LOMKB/mv2/}{mv2}
+\item \textbf{2026-12-29, 23:20 UTC} --- v3: \href{https://doi.org/10.5281/zenodo.25770566}{doi:10.5281/zenodo.25770566} $\cdot$ \href{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/v3}{GitHub v3}
+\end{itemize}}
+\footnotetext[2]{\raggedright \mathchardef\UrlBigBreakPenalty=10000 \renewcommand{\UrlFont}{\ttfamily\fontsize{6.8}{8.2}\selectfont}Lean~4 source: \url{https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/main/lean}}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+By the theorem of Hohenberg~\cite{Hohenberg1967} and of Mermin and Wagner~\cite{MerminWagner1966}, a two-dimensional system with short-range interactions cannot break a continuous internal symmetry in thermal equilibrium at positive temperature. Flocks seem to do just that. In the model of Vicsek et al.~\cite{Vicsek1995}, particles that move in the plane and align with their neighbors settle on a common direction. The theory of Toner and Tu~\cite{TonerTu1995,TonerTu1998} and large simulations~\cite{Mahault2019} indicate that this order persists at arbitrarily large distances, and long-range orientational order has been measured in swimming bacteria and in Janus particles~\cite{Nishiguchi2023}.
+
+Motion alone does not explain this. Tasaki~\cite{Tasaki2020} proved that aligning particles with a hard core do not order if their dynamics satisfies detailed balance, and he called it ``an interesting challenge to rigorously understand what type of violation of detailed balance in microscopic dynamics leads to spontaneous symmetry breaking''. In a recent review, Nishiguchi~\cite{Nishiguchi2023} writes that the necessary conditions for long-range order in two dimensions ``remain elusive and represent a fundamental question in the field of statistical physics''.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\linewidth]{fig_order_against_dissipation.pdf}
+\caption{Order $m$ and entropy production $\sigma$ of the planar spins of Theorem~\ref{thm:simple}, in the limit $L\to\infty$ and then $h\to0$, for noise strength $D=J$. (a) Previously known: the theorem of Hohenberg, Mermin and Wagner forbids order at zero entropy production (hatched strip). The rest was open. (b) This paper: Theorem~\ref{thm:simple} forbids every pair $(\sigma,m)$ above the curve.}
+\label{fig:front_order}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{fig_spectrum_against_dissipation.pdf}
+\caption{Which currents can support order, for the spins of Figure~\ref{fig:front_order} and the order $m=0.9$. The horizontal axis is the exponent $p$ with which the spectrum $S_v(\mathbf k)$ of the probability current vanishes at small wavevectors. (a) Only zero entropy production was excluded. (b) Below the horizontal line the entropy production is too small, by Theorem~\ref{thm:simple}. For $p\ge2$, uniformly in size and field, there is no order at any entropy production, by Theorem~\ref{thm:conserved_nogo}.}
+\label{fig:front_spectrum}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Lower bounds for the entropy production of a system with order $m$, up to constant factors, for one spin per site. We write $q=(1-m^2)/((n-1)m^2)$; $C$ is the stiffness in the hypothesis of each row, $\Lambda$ a cutoff in wavevector, and $c$, $c'$ are explicit constants. The interaction is the decay of the angular derivatives of the forces. For $d=1$ and $1/r^3$, the row for $2<\nu<3$ holds with every $\nu<3$. The equilibrium theorem says only that the entropy production is not zero.}
+\label{tab:floors}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Dimension & Interaction & Lower bound for the entropy production & Theorem \\
+\midrule
+$d=2$ & short range & $C\Lambda^4\big/\bigl(e^{8\pi Cq/D}-1\bigr)$ & \ref{thm:bounds}(1) \\
+$d=2$ & $1/r^4$ & $(C^2\Lambda^4q/D)\,\exp(2E-4e^E)$, $E=4\sqrt2\,\pi Cq/D$ & \ref{thm:bounds}(3) \\
+$d=1$ & short range & $(D^3/C^2)\,\bigl(q+cD/(C\Lambda)\bigr)^{-3}$ & \ref{thm:bounds}(2) \\
+$d=1$ & $1/r^\nu$, $2<\nu<3$ & $D\,(D/C)^{\frac{2}{\nu-2}}\bigl(q+c'D/(C\Lambda^{\nu-2})\bigr)^{-\frac{\nu}{\nu-2}}$ & \ref{thm:bounds}(3) \\
+$d=1$ & $1/r^2$ & $C\Lambda^2\big/\bigl(e^{2\pi Cq/D}-1\bigr)$ & \ref{thm:bounds}(3) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We prove two necessary conditions. The first is a lower bound on the dissipation: a system with order $m$ must produce entropy above an explicit positive rate, which depends on $m$, the noise, and the stiffness of the alignment (Figure~\ref{fig:front_order}). The second concerns long wavelengths. If the spectrum of the probability current vanishes like $|\mathbf{k}|^2$ at small wavevectors $\mathbf{k}$, uniformly in the system size and the aligning field, then a lattice system does not order, however much it dissipates (Figure~\ref{fig:front_spectrum}).
+
+The known proofs of the equilibrium theorem do not give such conditions, because they start from the Gibbs measure $e^{-\beta H}$, which is not available for a driven system. We start instead from the stationary Fokker--Planck equation. We first state the bound in the simplest case, that of planar spins on the square lattice.
+
+\begin{theorem}[Planar spins on the square lattice]
+\label{thm:simple}
+Let $L\ge3$, and let the angles $\theta_x$, $x\in(\Z/L\Z)^2$, solve
+\[
+\dd\theta_x=\bigl(F_x(\theta)-h\sin\theta_x\bigr)\,\dd t+\sqrt{2D}\,\dd W_x ,
+\]
+with independent Brownian motions $W_x$, noise strength $D>0$ and aligning field $h>0$. Suppose that $F_x$, which may depend on $L$, is a smooth function of $\theta_x$ and of the angles at the four neighbors of $x$, that it does not change when all angles are rotated together, and that
+\[
+\frac{\partial F_x}{\partial\theta_{x+e}}+\frac{\partial F_x}{\partial\theta_{x-e}}\le 2J\qquad\text{for each of the two lattice directions $e$,}
+\]
+with a constant $J>0$ that does not depend on $x$, $L$ or $h$. In the stationary state, let $v_x$ be the velocity of the probability current in the direction $\theta_x$, and set
+\[
+m_{L,h}=\frac1{L^2}\sum_x\E[\cos\theta_x],\qquad
+\sigma_{L,h}=\frac1{L^2D}\sum_x\E[v_x^2].
+\]
+If the spontaneous order $m=\lim_{h\to0^+}\liminf_{L\to\infty}m_{L,h}$ lies in $(0,1)$, then
+\begin{equation}
+\label{eq:simple}\tag{A}
+\limsup_{h\to0^+}\,\limsup_{L\to\infty}\,\sigma_{L,h}\;\ge\;\frac{\pi^3}{2}\,\frac{J}{\exp\!\Bigl(\dfrac{8\pi J\,(1-m^2)}{D\,m^2}\Bigr)-1}.
+\end{equation}
+\end{theorem}
+
+Here $\sigma_{L,h}$ is the entropy production rate per spin, in units of Boltzmann's constant. The right-hand side of~\eqref{eq:simple} is positive for every $m>0$, so that in the limit of zero dissipation we recover the equilibrium theorem. As $m$ tends to zero, it vanishes faster than any power of $m$. For $D=J$ the bound is negligible at $m=0.5$, but it is $0.04\,J$ at $m=0.9$ and $1.1\,J$ at $m=0.95$. If the noise comes from a heat bath at temperature $T$, the last value means that each spin gives off on average at least $1.1\,k_BT$ of heat in the time $1/J$. Conversely, the theorem limits the order that is possible at a given dissipation. If $\sigma$ denotes the left-hand side of~\eqref{eq:simple}, then
+\[
+m^2\le\Bigl[1+\frac{D}{8\pi J}\ln\Bigl(1+\frac{\pi^3J}{2\sigma}\Bigr)\Bigr]^{-1}.
+\]
+For $D=J$, a system that produces entropy at the rate $0.01\,J$ per spin has $m\le0.88$ (Figure~\ref{fig:front_order}). We must take $L\to\infty$ before $h\to0$, because at fixed $L$ the magnetization vanishes with $h$.
+
+We do not know whether the bound is sharp. The inequality from which we derive it, however, is sharp up to a factor of four for a single, strongly suppressed mode, as a linear model shows (Theorem~\ref{thm:saturation}).
+
+The alignment force $F_x=J\sum_y\sin(\theta_y-\theta_x)$ satisfies the condition on the drift, but with this force alone the system is at equilibrium and does not order. The theorem becomes interesting when we add other forces to this one. They may be nonreciprocal, so that $x$ and $y$ act on each other in different ways, and they need not derive from an energy. For example, a flow of speed $u$ along the rows can be described by the term $-\frac u2\sin(\theta_{x+e}-\theta_{x-e})$, where $u$ may differ from row to row. The derivatives of this term with respect to $\theta_{x+e}$ and $\theta_{x-e}$ cancel, and so the condition holds with the same $J$ at every speed.
+
+Such flows can make order possible. In uniform shear, Nakano, Minami and Sasa~\cite{NakanoMinamiSasa2021} found long-range order for an $O(2)$ field in two dimensions. If all rows move at the same speed $U$, each to the left or to the right at random, then the entropy production per spin stays bounded, and linear theory predicts order at low noise. We give the argument in Section~\ref{sec:discussion}.
+
+A bound of the same form holds for flocks. Let $N$ particles with positions $\mathbf r_i$ move in a periodic square of side $L$, and let their headings $\theta_i$ follow
+\[
+\dd\theta_i=\Bigl(\sum_{j\ne i}J(\mathbf r_i-\mathbf r_j)\sin(\theta_j-\theta_i)-h\sin\theta_i\Bigr)\dd t+\sqrt{2D}\,\dd W_i ,
+\]
+where the function $J$ is smooth, $|J|\le J_0$, and $J(\mathbf r)=0$ for $|\mathbf r|>R$. The positions may follow any dynamics whose noise is independent of the $W_i$, for example self-propulsion along the heading together with a repulsion. We require only that two particles never come closer than a distance $r_{\mathrm{hc}}>0$. The order $m$ and the entropy production rate $\sigma_{N,h}$ of the headings are defined as in Theorem~\ref{thm:simple}, except that the averages are now over the particles, and $L\to\infty$ as $N\to\infty$.
+
+\begin{theorem}[Flocks with a hard core]
+\label{thm:flocks}
+Suppose that the stationary states of these particles have smooth positive densities and satisfy the integrability condition~\eqref{eq:reg_hyp}. If the spontaneous order $m=\lim_{h\to0^+}\liminf_{N\to\infty}m_{N,h}$ lies in $(0,1)$, then
+\begin{equation}
+\label{eq:flocks}\tag{B}
+\limsup_{h\to0^+}\,\limsup_{N\to\infty}\,\sigma_{N,h}\;\ge\;\frac{a}{\exp\!\Bigl(\dfrac{b\,(1-m^2)}{D\,m^2}\Bigr)-1},
+\end{equation}
+where the constants $a,b>0$ depend only on $J_0$, $R$ and $r_{\mathrm{hc}}$, and not on the motion of the particles, their number per area, or the noise.
+\end{theorem}
+
+In particular, such particles cannot order without dissipation. For systems at equilibrium this was proved by Tasaki~\cite{Tasaki2020}. Simulations of up to $10^4$ self-propelled disks with alignment of this kind show flocking~\cite{MartinGomez2018}, although the repulsion used there is steep and not strictly that of a hard core.
+
+A common informal explanation of flocking is that the motion of the particles acts like a long-range interaction (see~\cite{Tasaki2020}). Ginelli~\cite{Ginelli2016}, following Toner, explains the order by a faster transport of information about the direction. In our inequalities, by contrast, no long-range interaction appears: the stiffness depends only on the positions of the particles at a single time, and it stays short-ranged. So motion can favor order only by driving a current of the headings, and this current produces entropy.
+
+For particles that may overlap, as in the model of Vicsek et al., we bound the entropy production weighted by the local density (Theorem~\ref{thm:bounds}(4)). This bound is positive as long as the density around a particle stays bounded on average, that is, as long as the particles do not condense.
+
+\subsection{Idea of the proof}
+\label{sec:idea}
+
+Let $\pi$ be the stationary density and $v$ the velocity of its probability current. The definition of the current gives
+\begin{equation}
+\label{eq:idea_score}\tag{C}
+D\,\nabla\ln\pi=F-v ,
+\end{equation}
+where $F$ now includes the aligning field. At equilibrium $v=0$, and the score $\nabla\ln\pi$ is the force divided by $D$. In a driven system the current contributes a second term.
+
+For a wavevector $\mathbf k$, let $\chi(\mathbf k)$ be the mean square of the corresponding Fourier mode of the transverse spin component, and let $I(\mathbf k)$ be the mean square of the corresponding Fourier mode of the score. Here and below, sums over modes are divided by the number of spins. An integration by parts and the Cauchy--Schwarz inequality give
+\begin{equation}
+\label{eq:idea_cr}\tag{D}
+m^2\le\chi(\mathbf k)\,I(\mathbf k).
+\end{equation}
+At equilibrium, rotation invariance yields $D\,I(\mathbf k)\le C|\mathbf k|^2$ as the field tends to zero, where $C$ is the stiffness of the forces. Hence $\chi(\mathbf k)\ge Dm^2/(C|\mathbf k|^2)$, and in $d\le2$ the sum of $\chi(\mathbf k)$ over all modes diverges. But the spins have length one, and therefore this sum is at most $1-m^2$. This contradiction proves the Mermin--Wagner theorem.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.74\linewidth]{fig_idea.pdf}
+\caption{The cheapest division that our inequalities allow for the order $m=0.8$ and $D=J$, from Lemma~\ref{lem:waterfilling}. (a) Without a current the fluctuations grow like $1/|\mathbf k|^2$, and their sum over all modes diverges. The current holds them down below $k_*$, so that the sum is $1-m^2$. (b) The power spectrum of this current. Its sum over all modes is $D\sigma$, with $\sigma$ equal to the lower bound~\eqref{eq:simple}.}
+\label{fig:idea}
+\end{figure}
+
+Away from equilibrium, the current can make $I(\mathbf k)$ larger. If $S_v(\mathbf k)$ denotes the power spectrum of the current, then, again as the field tends to zero,
+\begin{equation}
+\label{eq:idea_quad}\tag{E}
+\sqrt{I(\mathbf k)}\le\frac{\sqrt{S_v(\mathbf k)}}{2D}+\sqrt{\frac{S_v(\mathbf k)}{4D^2}+\frac{C|\mathbf k|^2}{D}} .
+\end{equation}
+The fluctuations of a long-wavelength mode can therefore remain small only if the mode carries a current, and the entropy production limits the sum of all $S_v(\mathbf k)$ to at most $D\sigma$. Thus all modes together share two budgets, $1-m^2$ for their fluctuations and $\sigma$ for their currents. We give the two budgets a relative weight. For each value of this weight, Lemma~\ref{lem:waterfilling} determines, by completing a square, how a mode can divide its cost between fluctuation and current most cheaply. Summing over the modes and then choosing the best weight, we obtain the lower bound (Figure~\ref{fig:idea}).
+
+The size of this bound in two dimensions can be found by a simple argument. Suppose that currents suppress the modes with $|\mathbf k|<k_*$, and that all other modes up to a cutoff $\Lambda$ fluctuate freely. The free modes use up the first budget when
+\[
+\frac{Dm^2}{2\pi C}\ln\frac{\Lambda}{k_*}=1-m^2 .
+\]
+By~\eqref{eq:idea_quad}, a suppressed mode needs a current with $S_v$ of order $DCk_*^2$, and the number of such modes per spin is of order $k_*^2$. So the currents produce entropy at a rate of order $Ck_*^4$. Eliminating $k_*$, we see that this rate is of order
+\[
+C\Lambda^4\exp\Bigl(-\frac{8\pi C(1-m^2)}{Dm^2}\Bigr),
+\]
+which is the size of the bound~\eqref{eq:simple} when the exponent is large.
+
+The same inequalities also show when dissipation does not help. If $S_v(\mathbf k)\le C_v|\mathbf k|^2$ uniformly in the system size and the aligning field, then~\eqref{eq:idea_quad} gives $I(\mathbf k)=O(|\mathbf k|^2)$ just as at equilibrium, so the sum of $\chi(\mathbf k)$ still diverges and there is no order, however large the entropy production.
+
+The steps up to~\eqref{eq:idea_cr} are close to Mermin's~\cite{Mermin1967}. What is new is that the current enters mode by mode, through its spectrum, and that a single entropy production has to account for the currents in all modes together.
+
+For moving particles we use the same Fourier modes, now evaluated at the actual positions of the particles. The two budgets change, because many particles that are close together can act as one. If the particles have a hard core, only a limited number of them can be close together. If they do not, we weight each particle according to the density around it.
+
+\subsection{Results}
+\label{sec:results}
+
+Theorem~\ref{thm:bounds} contains Theorems~\ref{thm:simple} and~\ref{thm:flocks}. It holds for $O(n)$ spins with $n\ge2$, on lattices with $M$ spins per site and for particles that move, in one and two dimensions. For one spin per site it also covers forces whose angular derivatives decay like a power of the distance. Table~\ref{tab:floors} lists the lower bounds on a lattice, and those for particles with a hard core have the same form. On the square lattice with nearest-neighbor stiffness, the two-dimensional bound improves by a factor that tends to $1024/\pi^4\approx10.5$ (Corollary~\ref{cor:watson}).
+
+Three further theorems describe how a current can support order. Theorem~\ref{thm:conserved_nogo} is the statement about spectra that vanish like $|\mathbf k|^2$, uniformly in size and field. Theorem~\ref{thm:infoflow} says that on a lattice with one planar spin per site the stabilizing effects of the current on all modes add up to zero: what one mode gains, others lose. In a fluid, the sum equals the rate at which the motion of the particles carries information to their orientations. Theorem~\ref{thm:saturation} gives a linear model with two modes whose current power is within a factor~$4$ of our bound for a single mode in the limit of strong suppression.
+
+\subsection{Related work}
+\label{sec:related}
+
+\emph{The theorem at equilibrium.}
+For classical systems Mermin~\cite{Mermin1967} replaced Bogoliubov's inequality by a classical lower bound on the fluctuations about an ordered state, and for vanishing current our Theorem~\ref{thm:master} is a bound of the same kind.
+Dobrushin and Shlosman~\cite{DobrushinShlosman1975} proved that every Gibbs state of a smooth, short-range model in two dimensions is invariant under the symmetry group, and Fr\"ohlich and Pfister~\cite{FrohlichPfister1981} gave a proof by relative entropy.
+McBryan and Spencer~\cite{McBryanSpencer1977} showed that the correlations decay at least like a power of the distance.
+At low temperature planar spins do keep such quasi-long-range order~\cite{KosterlitzThouless1973,FrohlichSpencer1981}. Zhu and Wang~\cite{ZhuWang2026} review the sixty years since the theorem.
+Bruno~\cite{Bruno2001} excluded order for interactions that decrease monotonically like $1/r^\nu$ with $\nu\ge2d$, and Feistl, Schraven and Warzel~\cite{Feistl2026} treat quantum systems with multipole symmetries.
+All these proofs use the equilibrium state, and so does Tasaki's theorem for flocks~\cite{Tasaki2020}.
+
+\emph{Order and disorder out of equilibrium.}
+In simulations of planar spins that are exchanged between neighboring sites at two different temperatures, Bassler and R\'acz~\cite{BasslerRacz1995} found long-range order in two dimensions.
+Order has since been reported for an $O(2)$ field under uniform shear~\cite{NakanoMinamiSasa2021}, for crystals~\cite{Galliano2023}, and for mixtures with nonreciprocal interactions~\cite{Pisegna2024}. Nonreciprocal systems also have phases that are unknown at equilibrium~\cite{Fruchart2021,Avni2025}.
+Other routes change the noise or the damping, by correlations in space or time~\cite{Ikeda2023,MaireKuroda2026} or by memory together with conservation laws~\cite{Diessel2025}.
+Driving can also work against order. Isotropic driven condensates lose even the algebraic order that they would have at equilibrium~\cite{Altman2015}, and flocks of constant density are only metastable~\cite{BesseChateSolon2022}.
+
+For spins that sit on a lattice, Dadhichi et al.~\cite{Dadhichi2020} argued that non-mutual torques lead to long-range order, and Loos, Klapp and Martynec~\cite{LoosKlappMartynec2023} reported it for spins with a vision cone.
+In both models the torque depends on the angle between a spin and the lattice directions. Unlike in the flocks above, a rotation of the spins alone then changes the torques, and our theorems do not apply. For the vision cone, the order was later traced to the lattice, which pins its direction~\cite{Bandini2024,Dopierala2025}.
+
+\emph{The cost of order.}
+The entropy production of flocks has been computed in field theories~\cite{Borthne2020} and in lattice models with two orientations~\cite{YuTu2022,Agranov2025}, and that of nonreciprocal particles in~\cite{LoosKlapp2020}.
+Yu and Tu found that aligning costs energy beyond what self-propulsion costs, with a peak at the flocking transition.
+Thermodynamic uncertainty relations~\cite{BaratoSeifert2015,Gingrich2016,DechantSasa2018} and the fluctuation--response inequality~\cite{DechantSasa2020} bound currents and responses by the dissipation, and related inequalities come from information geometry~\cite{ItoDechant2020,DechantSasaIto2022}.
+Our tool is of the same family, a Cram\'er--Rao inequality. We apply it to one Fourier mode at a time and then sum over all modes, as Mermin and Wagner did.
+We do not know how to obtain our bounds from uncertainty relations. These bound the fluctuations of currents that are collected over a time, while the order $m$ is a property of the stationary state at one time.
+The balance in Theorem~\ref{thm:infoflow} builds on the information flow of Horowitz and Esposito~\cite{HorowitzEsposito2014} and on the learning-rate matrix of Matsumoto, Sasa and Dechant~\cite{MatsumotoSasaDechant2025}.
+
+\section{Setting}
+\label{sec:setting}
+
+A reader who thinks of planar spins on a lattice throughout, $n=2$ and $M=1$, can follow the whole argument. Then the spin $\mathbf{s}_j$ is an angle $\theta_j$, the derivative $\mathcal{L}_{j,\alpha}$ is $\partial_{\theta_j}$, there is one transverse direction, and the index $\alpha$ can be dropped. Several spins per site, $M>1$, describe for example coupled layers. Table~\ref{tab:symbols} lists the quantities that carry the argument.
+
+\begin{table}[t]
+\centering
+\caption{The main quantities, for a mode with wavevector $\mathbf{k}$.}
+\label{tab:symbols}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Symbol & Meaning & Defined in \\
+\midrule
+$\chi(\mathbf{k})$ & strength of the transverse fluctuations & \eqref{eq:fourier_obs} \\
+$I(\mathbf{k})$ & strength of the score, a Fisher information & \eqref{eq:fourier_obs} \\
+$S_v(\mathbf{k})$ & strength of the probability current & \eqref{eq:fourier_obs} \\
+$K(\mathbf{k})$ & stiffness of the forces & \eqref{eq:K_def} \\
+$P(\mathbf{k})$ & power with which the current suppresses the mode & Theorem~\ref{thm:master}(3) \\
+$\sigma_{\mathbf{s}}$, $\sigma_{\mathrm{fluct}}$ & entropy production, without and with the uniform rotation removed & \eqref{eq:sigma_def}, \eqref{eq:parseval} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The dynamics}
+
+We consider $N$ unit spins $\mathbf{s}=(\mathbf{s}_1,\dots,\mathbf{s}_N)\in(\Sph^{n-1})^N$ with $n\ge2$, at positions $\mathbf{r}=(\mathbf{r}_1,\dots,\mathbf{r}_N)\in(\T_L^d)^N$ in a periodic box of side $L$. For $n=2$ we write $\mathbf{s}_j=(\cos\theta_j,\sin\theta_j)$ with $\theta_j\in\T=\R/2\pi\Z$. The positions are either the fixed sites of a lattice or those of moving particles. Further variables $\mathbf{z}$, for example spins of another species, may be present. The spins obey the Stratonovich equation
+\begin{equation}
+\dd\mathbf{s}_j = \bigl(\mathbf{F}_j(\mathbf{s},\mathbf{r},\mathbf{z}) + h\,\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1\bigr)\,\dd t + \sqrt{2D}\,\mathbf{P}_{\mathbf{s}_j}\circ \dd\mathbf{W}_j, \qquad j = 1,\dots,N.
+\label{eq:sde}
+\end{equation}
+Here $\mathbf{P}_{\mathbf{s}}=\mathbf{I}_n-\mathbf{s}\mathbf{s}^\top$ is the projection onto the tangent space $T_{\mathbf{s}}\Sph^{n-1}$, $D>0$ is the strength of the isotropic white noise, and $h>0$ is a uniform field that aligns the spins with $\hat{\mathbf{e}}_1$. The drift $\mathbf{F}_j\in T_{\mathbf{s}_j}\Sph^{n-1}$ is continuously differentiable. It need not be a gradient, and it need not be reciprocal. We ask only that it respects rotations of all spins:
+\begin{equation}
+\mathbf{F}_j(R\mathbf{s}_1,\dots,R\mathbf{s}_N,\mathbf{r},\mathbf{z}) = R\,\mathbf{F}_j(\mathbf{s}_1,\dots,\mathbf{s}_N,\mathbf{r},\mathbf{z}) \qquad \forall R \in SO(n),\; \forall j.
+\label{eq:equivariance}
+\end{equation}
+
+Apart from smoothness and the bounds on the stiffness below, this is all that the theorems ask of the drift: at given positions, the torques do not change when all spins are rotated together. It holds for Vicsek flocks, although their motion ties the spins to space. The field $h$ selects the direction of the order, and we remove it after the limit $N\to\infty$. If the full dynamics at $h=0$ and the choice of the stationary state are invariant under rotations of the spins as well, then the order that remains as $h\to0$ is spontaneous.
+
+Let $\pi(\mathbf{s},\mathbf{r},\mathbf{z})>0$ be a smooth stationary density on $(\Sph^{n-1})^N\times\Omega\times\mathcal{Z}$. The set $\Omega$ is $(\T_L^d)^N$ for particles that may overlap, a single configuration for a lattice, and
+\[
+\Omega_{\mathrm{hc}}=\{\mathbf{r}\in(\T_L^d)^N:\ |\mathbf{d}_{ij}|>r_{\mathrm{hc}}\ \ \forall i\ne j\}
+\]
+for particles with a hard core, where $\mathbf{d}_{ij}:=\mathrm{disp}_L(\mathbf{r}_i-\mathbf{r}_j)\in(-L/2,L/2]^d$ is the shortest displacement on the torus. The density satisfies the stationary Fokker--Planck equation
+\begin{equation}
+0 = -\sum_{j=1}^N \divg_{\Sph^{n-1},j}\mathbf{J}_j^{\mathbf{s}} - \mathcal{L}_{\mathbf{r},\mathbf{z}}^\dagger \pi, \qquad \mathbf{J}_j^{\mathbf{s}} := \bigl(\mathbf{F}_j + h\,\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1\bigr)\pi - D\,\nabla_{\Sph^{n-1},j}\pi,
+\label{eq:fp}
+\end{equation}
+where $\mathcal{L}_{\mathbf{r},\mathbf{z}}^\dagger\pi = \nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}} + \dots$ describes the motion of the other variables and vanishes on a fixed lattice. The velocity of the probability current is $\mathbf{v}_j:=\mathbf{J}_j^{\mathbf{s}}/\pi\in T_{\mathbf{s}_j}\Sph^{n-1}$. We assume that
+\begin{equation}
+\begin{aligned}
+&\E_\pi\!\left[|\nabla_{\Sph^{n-1},j}\ln\pi|^2 + |\mathbf{v}_j|^2\right] < \infty, \\
+&\E_\pi\!\left[\bigl|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\bigr| + \bigl|\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i\bigr|\,\bigl|\mathcal{L}_{j,\alpha}\ln\pi\bigr|\right] < \infty \qquad \forall i,j,\alpha,
+\end{aligned}
+\label{eq:reg_hyp}
+\end{equation}
+with the vector fields $\mathbf{e}_{j,\alpha}$ and derivatives $\mathcal{L}_{j,\alpha}$ defined below. These conditions justify the integrations by parts in the spins. They are carried out at fixed $\mathbf{r}$, and so they have no boundary terms, even on $\Omega_{\mathrm{hc}}$. On a fixed lattice with smooth drift and no further variables, the stationary density exists, is unique, smooth and positive, and satisfies~\eqref{eq:reg_hyp}.
+
+\subsection{Entropy production}
+
+All spins are even under time reversal, and the noise of the spins is independent of any other noise. In the usual conventions of stochastic thermodynamics~\cite{Seifert2012,DaCostaPavliotis2022}, the stationary entropy production rate of the orientations, per spin, is
+\begin{equation}
+\sigma_{\mathbf{s}} := \frac{1}{ND}\sum_{j=1}^N \E_\pi\!\left[|\mathbf{v}_j|^2\right] \ge 0.
+\label{eq:sigma_def}
+\end{equation}
+If the other variables are also even and have independent, nondegenerate noise, then the total rate is $\sigma_{\mathrm{tot}} = \sigma_{\mathbf{s}} + \sigma_{\mathbf{r}} + \sigma_{\mathbf{z}} \ge \sigma_{\mathbf{s}}$, and a lower bound for $\sigma_{\mathbf{s}}$ is one for $\sigma_{\mathrm{tot}}$. If their noise is degenerate or absent, we still take $\sigma_{\mathbf{s}}$ as the dissipation of the orientations.
+
+\subsection{Transverse directions and Fourier modes}
+
+For $\alpha\in\{2,\dots,n\}$ let $L_{1\alpha}$ be the generator of rotations in the plane of $\hat{\mathbf{e}}_1$ and $\hat{\mathbf{e}}_\alpha$. It defines the Killing field and the derivative
+\[
+\mathbf{e}_{j,\alpha} := L_{1\alpha}\mathbf{s}_j = s_{j,1}\hat{\mathbf{e}}_\alpha - s_{j,\alpha}\hat{\mathbf{e}}_1 \in T_{\mathbf{s}_j}\Sph^{n-1},\qquad
+\mathcal{L}_{j,\alpha} := \mathbf{e}_{j,\alpha}\cdot\nabla_{\Sph^{n-1},j}.
+\]
+For $n=2$ this is $\mathcal{L}_{j,2}=\partial_{\theta_j}$. The field has divergence zero, and therefore $\int f\,(\mathcal{L}_{j,\alpha}g)\,\dd\mu=-\int(\mathcal{L}_{j,\alpha}f)\,g\,\dd\mu$ on the sphere. The magnetization of the finite system is $m_{N,h}:=\frac1N\sum_j\E_\pi[s_{j,1}]$. For $\mathbf{k}\in\frac{2\pi}{L}\Z^d$ we set
+\begin{align}
+A_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j} s_{j,\alpha}, & \chi_\alpha(\mathbf{k}) &:= \E_\pi[|A_{\mathbf{k},\alpha}|^2], \nonumber\\
+S_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j} \mathcal{L}_{j,\alpha}\ln\pi, & I_\alpha(\mathbf{k}) &:= \E_\pi[|S_{\mathbf{k},\alpha}|^2], \nonumber\\
+V_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j} (\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j), & S_{v,\alpha}(\mathbf{k}) &:= \E_\pi[|V_{\mathbf{k},\alpha}|^2], \nonumber\\
+F^{(h)}_{\mathbf{k},\alpha} &:= \frac{1}{\sqrt{N}}\sum_{j=1}^N e^{\ii\mathbf{k}\cdot\mathbf{r}_j}(\mathbf{e}_{j,\alpha}\cdot\mathbf{F}_j - h\,s_{j,\alpha}).
+\label{eq:fourier_obs}
+\end{align}
+Thus $\chi_\alpha$ is the susceptibility of the transverse spin component, $I_\alpha$ is a Fisher information, and $S_{v,\alpha}$ is the power spectrum of the current.
+
+\section{Main theorems}
+\label{sec:main}
+
+\subsection{Score, current and susceptibility}
+
+The first theorem makes the relations~\eqref{eq:idea_score}--\eqref{eq:idea_quad} precise and provides the two budgets. It also introduces the stabilization power $P(\mathbf{k})$ of a mode, which measures how strongly the current works against the fluctuation.
+
+\begin{theorem}[Score, current and susceptibility]
+\label{thm:master}
+For every finite $N$, $h > 0$, wavevector $\mathbf{k} \in \frac{2\pi}{L}\Z^d$, and transverse channel $\alpha \in \{2,\dots,n\}$:
+\begin{enumerate}
+\item \textbf{Score and current,} see~\eqref{eq:idea_score}. $D\,S_{\mathbf{k},\alpha} = F^{(h)}_{\mathbf{k},\alpha} - V_{\mathbf{k},\alpha}$ pointwise.
+\item \textbf{Cram\'er--Rao inequality,} see~\eqref{eq:idea_cr}. $m_{N,h}^2 \le \chi_\alpha(\mathbf{k}) I_\alpha(\mathbf{k})$. Hence $I_\alpha(\mathbf{k}) = 0$ implies $m_{N,h} = 0$, and $\chi_\alpha(\mathbf{k}) \ge m_{N,h}^2 / I_\alpha(\mathbf{k})$ whenever $I_\alpha(\mathbf{k}) > 0$.
+\item \textbf{Bound for the Fisher information,} see~\eqref{eq:idea_quad}. Define the directional force stiffness
+\begin{equation}
+K_\alpha(\mathbf{k}) := \frac{1}{N}\sum_{i,j=1}^N \E_\pi\!\left[\bigl(1 - \cos(\mathbf{k}\cdot\mathbf{d}_{ij})\bigr)\,\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\right]
+\label{eq:K_def}
+\end{equation}
+and the stabilization power $P_\alpha(\mathbf{k}) := -\operatorname{Re}\E_\pi[V_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}]$ of the mode. Then $D\,I_\alpha(\mathbf{k}) = K_\alpha(\mathbf{k}) + h\,m_{N,h} + P_\alpha(\mathbf{k})$, and
+\begin{equation}
+I_\alpha(\mathbf{k}) \le \left(\frac{\sqrt{S_{v,\alpha}(\mathbf{k})}}{2D} + \sqrt{\frac{S_{v,\alpha}(\mathbf{k})}{4D^2} + \frac{\overline{K}(\mathbf{k}) + h\,m_{N,h}}{D}}\right)^2
+\label{eq:quad_I}
+\end{equation}
+for any $\overline{K}(\mathbf{k}) \ge \max(K_\alpha(\mathbf{k}), 0)$. Moreover $K_\alpha(\mathbf{k}) \le |K_\alpha(\mathbf{k})| \le C_F^{\mathrm{avg}}|\mathbf{k}|^2 \le C_F^{\mathrm{sharp}}|\mathbf{k}|^2$, where
+\begin{align}
+C_F^{\mathrm{avg}} &:= \frac{1}{2}\sup_\alpha \lambda_{\max}\!\left(\frac{1}{N}\sum_{i\neq j}\E_\pi\!\left[\bigl|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\bigr|\,\mathbf{d}_{ij}\mathbf{d}_{ij}^\top\right]\right), \nonumber\\
+C_F^{\mathrm{sharp}} &:= \frac{1}{2}\sup_{(\mathbf{s},\mathbf{r},\mathbf{z})\in\mathrm{supp}(\pi)}\sup_{i,\alpha}\lambda_{\max}\!\left(\sum_{j\neq i}\bigl|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)\bigr|\,\mathbf{d}_{ij}\mathbf{d}_{ij}^\top\right).
+\label{eq:CF_sharp}
+\end{align}
+\item \textbf{Norm of the projected current.} For every $\mathbf{s}_j \in \Sph^{n-1}$ and every tangent vector $\mathbf{v}_j \in T_{\mathbf{s}_j}\Sph^{n-1}$,
+\begin{equation}
+\sum_{\alpha=2}^n (\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j)^2 = s_{j,1}^2|\mathbf{v}_j|^2 + v_{j,1}^2 \le |\mathbf{v}_j|^2.
+\label{eq:killing_norm}
+\end{equation}
+\item \textbf{Two budgets on a lattice.} On a periodic lattice $\Lambda_L = (\Z/L\Z)^d$ with Brillouin zone $\BZ_L := \frac{2\pi}{L}\Z^d \cap (-\pi,\pi]^d$ and $M \ge 1$ spins per site ($N = M L^d$),
+\begin{equation}
+\frac{1}{L^d}\sum_{\alpha=2}^n\sum_{\mathbf{k}\in\BZ_L\setminus\{\mathbf{0}\}} \chi_\alpha(\mathbf{k}) \le M(1 - m_{N,h}^2), \qquad
+\frac{1}{L^d D}\sum_{\alpha=2}^n\sum_{\mathbf{k}\in\BZ_L\setminus\{\mathbf{0}\}} S_{v,\alpha}(\mathbf{k}) \le M\,\sigma_{\mathrm{fluct}},
+\label{eq:parseval}
+\end{equation}
+where $\sigma_{\mathrm{fluct}} := \sigma_{\mathbf{s}} - \frac{1}{D}\sum_{\alpha=2}^n \E_\pi[\bar{v}_\alpha^2]$ is the mean-subtracted orientational dissipation and $\bar{v}_\alpha := \frac{1}{N}\sum_{j=1}^N (\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j)$. For $M=1$ and $n=2$, $\sigma_{\mathrm{fluct}} = \frac{1}{ND}\sum_j \E_\pi[(v_j - \bar{v})^2]$, and the second inequality is an equality.
+\end{enumerate}
+\end{theorem}
+
+We give the proof in Appendix~\ref{app:master}. Two of its steps carry the whole argument: an integration by parts, which gives (2), and a cancellation in (3). Since the drift respects rotations, we have $\sum_j\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)=0$, so that only the differences $1-\cos(\mathbf{k}\cdot\mathbf{d}_{ij})$ remain and the stiffness is of order $|\mathbf{k}|^2$ for short-range forces, whether or not they are reciprocal.
+
+As an example for part (3), consider the $d$-dimensional hypercubic lattice of side length $L\ge3$ with nearest-neighbor exchange $J>0$. There $C_F^{\mathrm{sharp}}=J$ (for $L=2$ and for signed exchange see Appendix~\ref{app:master}). Couplings between spins at the same site, reciprocal or not, drop out of $K_\alpha(\mathbf{k})$. An antisymmetric part of $\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)$ cancels in~\eqref{eq:K_def}, because the weight $1-\cos(\mathbf{k}\cdot\mathbf{d}_{ij})$ is symmetric. If pairs of spins interact with fixed antisymmetric coefficients, the nonreciprocity therefore enters $K_\alpha$ only through $\pi$.
+
+In part (5) we subtract the mean velocity for a reason. For $n=2$, a rotation of all spins with one common angular velocity costs entropy but calms no mode with $\mathbf{k}\ne\mathbf{0}$. It sits at $\mathbf{k}=\mathbf{0}$, and $\sigma_{\mathrm{fluct}}$ leaves it out. For $M>1$ or $n\ge3$, the second inequality in~\eqref{eq:parseval} can be strict. An example is given by two layers that rotate with opposite angular velocities $\pm\Omega$. Note also that $\bar v_\alpha$ is the mean of the projected velocities, and that subtracting it does not remove every rigid rotation of the spins.
+
+\subsection{Lower bounds for the entropy production}
+
+We now combine the two budgets. Consider one mode. Let $x$ stand for its stiffness and $s$ for the strength of its current, both in units that we fix below. By (2) and (3) of Theorem~\ref{thm:master}, its fluctuations are at least $m_{N,h}^2(\sqrt{s}+\sqrt{s+x})^{-2}$. We fix a price $4/x_*^2$ for the current, relative to the fluctuations, and ask for the smallest total cost. The price is written in this form so that a square can be completed. The parameter $x_*$ corresponds to the wavenumber $k_*$ of Figure~\ref{fig:idea}.
+
+\begin{lemma}[Cheapest division for one mode]
+\label{lem:waterfilling}
+For every $x > 0$, $s \ge 0$, and $x_* > 0$,
+\begin{equation}
+\frac{1}{(\sqrt{s} + \sqrt{s+x})^2} + \frac{4}{x_*^2}\,s \;\ge\; \frac{2}{x_*^2}\left(\sqrt{x^2 + x_*^2} - x\right),
+\label{eq:pointwise_wf}
+\end{equation}
+with equality if and only if $s = (\sqrt{x^2+x_*^2}-x)^2 / (4\sqrt{x^2+x_*^2})$.
+\end{lemma}
+
+\begin{proof}
+Set $r := \sqrt{s} + \sqrt{s+x} > 0$. Then $\sqrt{s+x} - \sqrt{s} = x/r$, so $4s = (r - x/r)^2 = r^2 - 2x + x^2/r^2$, and
+\[
+\frac{1}{r^2} + \frac{4s}{x_*^2} = \frac{1}{x_*^2}\left[\left(r - \frac{\sqrt{x^2+x_*^2}}{r}\right)^2 + 2\sqrt{x^2+x_*^2} - 2x\right] \ge \frac{2}{x_*^2}\left(\sqrt{x^2+x_*^2} - x\right). \qedhere
+\]
+\end{proof}
+
+The lemma holds for every value of $s$, and so we need no information on how the current is distributed over the modes, nor on the convergence of $S_{v,\alpha}(\mathbf{k})$ as $N\to\infty$. The parameter $x_*$ is free, and we choose it at the end so that the bound is best.
+
+On a lattice each site holds $M$ spins, and this number limits how much the currents of different spins can add up in one mode. Particles that may overlap have no such limit: where many of them come together, a small current of each can calm a mode. Part (4) of the next theorem therefore weights each particle with the density around it. For $N$ particles in $\T_{L_N}^d$ and $\Lambda>0$ we take the Gaussian window $w_\Lambda(\mathbf{k}) = e^{-|\mathbf{k}|^2/(2\Lambda^2)}$ and the positive kernel $\hat{w}_\Lambda(\mathbf{r}) := \frac{1}{L_N^d}\sum_{\mathbf{k}\in\frac{2\pi}{L_N}\Z^d} w_\Lambda(\mathbf{k}) e^{\ii\mathbf{k}\cdot\mathbf{r}}$, and define the local packing density $D_i$ and the density-weighted dissipation $\sigma_{\mathbf{s}, w_\Lambda}$ by
+\[
+D_i(\mathbf{r}) := \sum_{j=1}^N \hat{w}_\Lambda(\mathbf{r}_i-\mathbf{r}_j),\quad
+\sigma_{\mathbf{s}, w_\Lambda}^{(N,h)} := \frac{1}{ND}\sum_{i=1}^N \E_{\pi_{N,h}}[D_i(\mathbf{r})|\mathbf{v}_i|^2],\quad
+\sigma_{\mathbf{s}, w_\Lambda} := \limsup_{h\to 0^+}\limsup_{N\to\infty}\sigma_{\mathbf{s}, w_\Lambda}^{(N,h)} .
+\]
+
+\begin{theorem}[Lower bounds for the entropy production]
+\label{thm:bounds}
+Suppose that a sequence of finite-volume stationary states attains spontaneous order $m := \lim_{h\to 0^+}\liminf_{N\to\infty} m_{N,h} \in (0,1)$, and define
+\[\sigma_{\mathrm{fluct}} := \limsup_{h\to 0^+}\limsup_{N\to\infty} \sigma_{\mathrm{fluct}}^{(N,h)}, \qquad \sigma_{\mathbf{s}} := \limsup_{h\to 0^+}\limsup_{N\to\infty}\sigma_{\mathbf{s}}^{(N,h)}.\]
+On a lattice let $\Lambda \in (0,\pi]$, and in part (4) let $\Lambda>0$ be arbitrary.
+\begin{enumerate}
+\item \textbf{Two dimensions, short range} ($d=2$, fixed finite $M\ge1$). Assume that there is a constant $C_F \in (0,\infty)$, independent of $N$ and $h$, such that either $K_\alpha^{(N,h)}(\mathbf{k}) \le C_F|\mathbf{k}|^2$ for $0 < |\mathbf{k}| \le \Lambda$ or $\limsup_{h\to 0^+}\limsup_{N\to\infty}\sup_{0<|\mathbf{k}|\le\Lambda}\allowbreak K_\alpha^{(N,h)}(\mathbf{k})/|\mathbf{k}|^2 \le C_F$. Then
+\begin{equation}
+\sigma_{\mathrm{fluct}} \;\ge\; \frac{(n-1)\,C_F\,\Lambda^4}{2\pi\,M}\,\frac{1}{\exp\!\left(\dfrac{8\pi M\,C_F(1-m^2)}{(n-1)\,D\,m^2}\right) - 1}.
+\label{eq:bound_2d}
+\end{equation}
+Equivalently, $m^2 \le \bigl[1 + \frac{(n-1)D}{8\pi M C_F}\ln\bigl(1 + \frac{(n-1)C_F\Lambda^4}{2\pi M \sigma_{\mathrm{fluct}}}\bigr)\bigr]^{-1}$ if $\sigma_{\mathrm{fluct}}<\infty$.
+\item \textbf{One dimension, short range} ($d=1$, fixed finite $M\ge1$). Under the same hypothesis on $K_\alpha^{(N,h)}$, with $c_1(\infty) = \Gamma(1/4)^2/(3\sqrt{\pi}) \approx 2.4721$,
+\begin{equation}
+\sigma_{\mathrm{fluct}} \;\ge\; \frac{27 c_1(\infty)^4}{256\pi^4 M^4}\,\frac{D^3}{C_F^2}\,\frac{n-1}{\left(\dfrac{1-m^2}{(n-1)m^2} + \dfrac{D}{\pi M C_F \Lambda}\right)^3}.
+\label{eq:bound_1d}
+\end{equation}
+\item \textbf{Power-law interactions} ($M=1$). Suppose that the angular derivatives of the drift decay at least like $1/r^\nu$ with $\nu\ge2d$, uniformly in $N$ and $h$, or that $K_\alpha^{(N,h)}$ satisfies the corresponding stiffness bound. Then $\sigma_{\mathrm{fluct}}$ has the positive lower bounds stated in Appendix~\ref{app:powerlaw}, equations \eqref{eq:bound_powerlaw} and~\eqref{eq:bound_1d_marginal}. For $\nu>d+2$ the stiffness is quadratic, and parts (1) and (2) apply.
+\item \textbf{Moving particles} ($d=2$ and $d=1$). Let $N$ particles move in $\T_{L_N}^d$ with $L_N \to \infty$ as $N \to \infty$.
+\begin{itemize}
+\item \emph{Hard core.} Assume that $|\mathbf{d}_{ij}| \ge r_{\mathrm{hc}} > 0$ on $\mathrm{supp}(\pi_{N,h})$, which implies $D_i(\mathbf{r}) \le M_\Lambda$ with a constant $M_\Lambda<\infty$ independent of $N$ and $h$. Assume also that $K_\alpha^{(N,h)}(\mathbf{k})\le C_F|\mathbf{k}|^2$ on $0 < |\mathbf{k}| \le \Lambda$ with $C_F\in(0,\infty)$ independent of $N$ and $h$. Then in $d=2$,
+\setcounter{equation}{16}
+\begin{equation}
+\sigma_{\mathbf{s}} \;\ge\; \frac{(n-1)\,C_F\,\Lambda^4}{2\pi\,e^{1/2}\,M_\Lambda}\,\frac{1}{\exp\!\left(\dfrac{8\pi e^{1/2} M_\Lambda C_F (1-m^2)}{(n-1)Dm^2}\right) - 1},
+\label{eq:bound_offlattice}
+\end{equation}
+and in $d=1$, $\sigma_{\mathbf{s}} \ge \frac{27 c_1(\infty)^4}{256\pi^4 e^2}\frac{D^3}{M_\Lambda^4 C_F^2}(n-1)\bigl[\frac{1-m^2}{(n-1)m^2} + \frac{D}{\pi e^{1/2} M_\Lambda C_F \Lambda}\bigr]^{-3}$.
+\item \emph{Particles that may overlap.} Set $\overline{M}_\Lambda^{\perp,(N,h)} := \frac{1}{N}\sum_{i=1}^N \E_{\pi_{N,h}}[D_i(\mathbf{r})(1-s_{i,1}^2)]$. Assume that there are constants $C_F, \overline{M}_\Lambda^\perp \in (0,\infty)$ with
+\[
+\text{(i)}\ \limsup_{h\to 0^+}\limsup_{N\to\infty} C_F^{\mathrm{avg}}(\pi_{N,h}) \le C_F ,\qquad
+\text{(ii)}\ \limsup_{h\to 0^+}\limsup_{N\to\infty} \overline{M}_\Lambda^{\perp,(N,h)} \le \overline{M}_\Lambda^\perp .
+\]
+Then in $d=2$,
+\begin{equation}
+\sigma_{\mathbf{s}, w_\Lambda} \;\ge\; \frac{(n-1)\,C_F\,\Lambda^4}{2\pi\,e^{1/2}}\,\frac{1}{\exp\!\left(\dfrac{8\pi e^{1/2} C_F\,\overline{M}_\Lambda^\perp}{(n-1)Dm^2}\right) - 1} \;>\; 0.
+\label{eq:bound_softcore}
+\end{equation}
+\end{itemize}
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:simple} is the case $n=2$, $M=1$, $\Lambda=\pi$, $C_F=J$ of part (1). Indeed, with the lattice directions $e_1,e_2$, its condition on the drift gives
+\[
+K(\mathbf{k})=\frac1{L^2}\sum_x\sum_{\mu=1}^2(1-\cos k_\mu)\,\E_\pi\Bigl[\frac{\partial F_x}{\partial\theta_{x+e_\mu}}+\frac{\partial F_x}{\partial\theta_{x-e_\mu}}\Bigr]\le 2J\,(2-\cos k_1-\cos k_2)\le J|\mathbf{k}|^2 ,
+\]
+and $\sigma_{\mathbf{s}}\ge\sigma_{\mathrm{fluct}}$. The bound is very small at moderate order and grows quickly as $m$ approaches one. For $J=D=1$ it is about $3\cdot10^{-32}$ at $m=0.5$, $10^{-5}$ at $m=0.8$, and $1.1$ at $m=0.95$.
+
+Theorem~\ref{thm:flocks} follows from the first case of part (4). Disks of radius $r_{\mathrm{hc}}/2$ around the particles do not overlap, so at most $(1+2R/r_{\mathrm{hc}})^2$ particles lie within the distance $R$ of a given one. Hence $C_F^{\mathrm{sharp}}\le C_F:=\frac12J_0R^2(1+2R/r_{\mathrm{hc}})^2$. With $\Lambda=1/R$ and $L\ge R$, the constant $M_\Lambda$ depends only on $R$ and $r_{\mathrm{hc}}$, and~\eqref{eq:bound_offlattice} gives the theorem with $a=C_F/(2\pi e^{1/2}M_\Lambda R^4)$ and $b=8\pi e^{1/2}M_\Lambda C_F$.
+
+\emph{On stationarity.} The proofs of Theorems~\ref{thm:master}, \ref{thm:bounds} and~\ref{thm:conserved_nogo} never use that $\pi$ is stationary. These theorems hold for every sequence of smooth positive densities with~\eqref{eq:reg_hyp}, if $\mathbf{v}_j$ is computed from the current in~\eqref{eq:fp} and $\sigma_{\mathbf{s}}$ is defined by~\eqref{eq:sigma_def}.
+
+\emph{On the two limits.} As $\sigma_{\mathrm{fluct}}\to0^+$, the upper bound for $m$ in part (1) tends to zero, and we recover the equilibrium theorem, whereas for $m\to1^-$ the right-hand side of~\eqref{eq:bound_2d} is asymptotic to $\frac{(n-1)^2 D\Lambda^4}{16\pi^2 M^2}\frac{m^2}{1-m^2}$.
+
+\emph{On particles that may overlap.} The bound~\eqref{eq:bound_softcore} is for the density-weighted dissipation $\sigma_{\mathbf{s},w_\Lambda}$. It gives no positive lower bound for $\sigma_{\mathbf{s}}$ itself unless the local packing density is controlled. Both hypotheses (i) and (ii) hold if the interactions have a finite range and bounded angular derivatives, and if the density around a particle stays bounded on average (Appendix~\ref{app:hypotheses}). Tasaki~\cite{Tasaki2020} expected the same limitation at equilibrium: his conclusions should hold ``provided that particles do not exhibit pathological condensation''.
+
+\emph{How the bounds follow.} We apply Lemma~\ref{lem:waterfilling} to every mode with $0<|\mathbf{k}|\le\Lambda$, taking $x_{\mathbf{k}}=(C_F|\mathbf{k}|^2+hm_{N,h})/D$ and $s=S_{v,\alpha}(\mathbf{k})/(4D^2)$, and add the results. The two budgets~\eqref{eq:parseval} bound the sum on the left. With $\mathcal{K}_\Lambda(L):=\{\mathbf{k}\in\BZ_L:0<|\mathbf{k}|\le\Lambda\}$ this gives, for every finite lattice with $m_{N,h}>0$ and $K_\alpha(\mathbf{k})\le C_F|\mathbf{k}|^2$,
+\begin{equation}
+\frac{M(1 - m_{N,h}^2)}{m_{N,h}^2} + \frac{M\,\sigma_{\mathrm{fluct}}^{(N,h)}}{D\,x_*^2} \;\ge\; \frac{n-1}{L^d}\sum_{\mathbf{k}\in\mathcal{K}_\Lambda(L)} \frac{2}{x_*^2}\left(\sqrt{x_{\mathbf{k}}^2 + x_*^2} - x_{\mathbf{k}}\right).
+\label{eq:master_riemann}
+\end{equation}
+The right-hand side no longer contains the unknown current. It is a Riemann sum, and as $N\to\infty$ and then $h\to0^+$ it becomes an integral:
+\begin{equation}
+\frac{M(1-m^2)}{(n-1)m^2} + \frac{M\,\sigma_{\mathrm{fluct}}}{(n-1)Dx_*^2} \;\ge\; \int_{|\mathbf{k}|\le\Lambda}\frac{\dd^d k}{(2\pi)^d}\,\frac{2}{x_*^2}\left(\sqrt{\left(\frac{C_F|\mathbf{k}|^2}{D}\right)^2 + x_*^2} - \frac{C_F|\mathbf{k}|^2}{D}\right) \qquad \forall x_* > 0.
+\label{eq:master_cont}
+\end{equation}
+For $d\le2$ the integral grows without bound as $x_*\to0$, logarithmically in two dimensions. If $\sigma_{\mathrm{fluct}}$ were zero, the left-hand side would stay finite, a contradiction. For positive $\sigma_{\mathrm{fluct}}$, the best choice of $x_*$ gives the bounds of the theorem. Appendix~\ref{app:bounds} justifies the limits and evaluates the integrals. For moving particles, the sum over the modes is weighted with $w_\Lambda(\mathbf{k})$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.78\linewidth]{fig1_bounds_and_saturation.pdf}
+\caption{(a) The lower bound~\eqref{eq:bound_2d} for one spin per site and $n=2,3,4$ ($C_F=D=1$, $\Lambda=\pi$). Diamonds: the sharper bound of Corollary~\ref{cor:watson} for $n=2$ on the square lattice. (b) The current that one mode needs, against its fluctuation $R=a\chi/D$ relative to equilibrium. Red: excluded by~\eqref{eq:quad_I} together with $\chi I\ge1$, below $(1-R)^2/R$. Blue line: $4(1-R)/R$, the least current if the drift of the mode is $-a\phi$ plus a function of the hidden variables (Theorem~\ref{thm:saturation} and the remark after it). Points: $3000$ randomly drawn stationary linear systems with one, two or three hidden variables; only systems with $R<1$ are shown. (c) Stabilization powers in the three driven three-spin systems of Section~\ref{sec:pde}. In each of them $P(0)<0$ balances $P(1)=P(2)>0$.}
+\label{fig:fig1}
+\end{figure}
+
+On the square lattice with nearest-neighbor stiffness we can use the whole Brillouin zone instead of a disk. This improves the constant in front of the exponential.
+
+\begin{corollary}[The square lattice]
+\label{cor:watson}
+Suppose that $M=1$ and that $K_\alpha^{(N,h)}(\mathbf{k}) \le \lambda(\mathbf{k}) := 2C_F(2 - \cos k_x - \cos k_y)$ for all $\mathbf{k} \in \BZ_L$, as holds for nearest-neighbor exchange with $C_F = J$. Replacing the disk $|\mathbf{k}|\le\Lambda$ in~\eqref{eq:master_cont} by the full zone $(-\pi,\pi]^2$, and $C_F|\mathbf{k}|^2$ by $\lambda(\mathbf{k})$, yields a bound $\sigma_{\mathrm{fluct}}\ge\sigma_{\Z^2}^{\mathrm{exact}}$ that is at least as large as the right-hand side $\sigma_{\mathrm{disk}}(\Lambda)$ of~\eqref{eq:bound_2d}. With $\alpha := \frac{4\pi C_F(1-m^2)}{(n-1)Dm^2}$,
+\begin{equation}
+\begin{aligned}
+\lim_{\alpha\to\infty}\frac{\sigma_{\Z^2}^{\mathrm{exact}}}{\sigma_{\mathrm{disk}}(\Lambda)} &= \left(\frac{32}{\Lambda^2}\right)^2 = \frac{1024}{\Lambda^4}, \\
+\sigma_{\mathrm{fluct}}^{\Z^2} &\ge \frac{512(n-1)C_F}{\pi}\exp\!\left(-\frac{8\pi C_F(1-m^2)}{(n-1)Dm^2}\right)\bigl[1 + O(\alpha e^{-\alpha})\bigr].
+\end{aligned}
+\label{eq:watson}
+\end{equation}
+Matching the optimum $C_F k_*^2/D = x_*$ on the disk to $\sigma_{\mathrm{fluct}} \sim \frac{(n-1)D^2}{8\pi C_F}x_*^2$ defines the length
+\begin{equation}
+L_* := \frac{2\pi}{k_*} = 2\pi\left(\frac{(n-1)C_F}{8\pi\,\sigma_{\mathrm{fluct}}}\right)^{1/4}.
+\label{eq:Lstar}
+\end{equation}
+\end{corollary}
+
+The proof, in Appendix~\ref{app:watson}, uses the logarithmic singularity of the Green's function of the square lattice. For $\Lambda=\pi$ the limit is $1024/\pi^4\approx10.51$, and the gain shrinks as $m$ grows (Figure~\ref{fig:fig1}a). In a box of side $L\gg L_*$ the bound~\eqref{eq:bound_2d} governs the finite sum~\eqref{eq:master_riemann}, and in a smaller box the missing long waves do. We do not claim that $L_*$ is a correlation length.
+
+\subsection{Currents that cannot support order}
+
+The entropy production alone does not decide whether a system can order. The next theorem excludes order for a whole class of currents, whatever they dissipate.
+
+\begin{theorem}[No order for currents with a quadratic spectrum]
+\label{thm:conserved_nogo}
+Consider $O(n)$ spins with $n\ge2$ on the lattice $(\Z/L\Z)^d$, $d\le2$, with $M$ spins per site, where $M$ is fixed or at least bounded uniformly in $L$. Suppose that~\eqref{eq:sde}--\eqref{eq:reg_hyp} hold, with constant isotropic white noise $D>0$, and that there are finite constants $C_F, C_v$ and $\Lambda_0 \in (0,\pi]$, uniform in $N$ and $h$, such that for all $0 < |\mathbf{k}| \le \Lambda_0$ and all $\alpha \in \{2,\dots,n\}$:
+\begin{equation}
+K_\alpha(\mathbf{k}) \le C_F |\mathbf{k}|^2 \qquad \text{and} \qquad S_{v,\alpha}(\mathbf{k}) \le C_v |\mathbf{k}|^2.
+\label{eq:conserved_hyp}
+\end{equation}
+Then there is no spontaneous order:
+\begin{equation}
+\limsup_{h\to 0^+}\limsup_{N\to\infty} |m_{N,h}| = 0.
+\label{eq:conserved_nogo}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Starting from the identity $D I_\alpha(\mathbf{k}) = K_\alpha(\mathbf{k}) + h m_{N,h} + P_\alpha(\mathbf{k})$ (Theorem~\ref{thm:master}(3)), applying $K_\alpha(\mathbf{k}) \le C_F|\mathbf{k}|^2$, $m_{N,h} \le 1$, and Young's inequality $P_\alpha(\mathbf{k}) \le \sqrt{S_{v,\alpha}(\mathbf{k}) I_\alpha(\mathbf{k})} \le \frac{D}{2} I_\alpha(\mathbf{k}) + \frac{C_v|\mathbf{k}|^2}{2D}$ gives
+\[
+I_\alpha(\mathbf{k}) \;\le\; C_{\mathrm{eff}}|\mathbf{k}|^2 + \frac{2h}{D}, \qquad C_{\mathrm{eff}} := \frac{C_v}{D^2} + \frac{2C_F}{D},
+\]
+valid for every real $m_{N,h} \in [-1,1]$. Combining the Cram\'er--Rao bound $m_{N,h}^2 \le \chi_\alpha(\mathbf{k}) I_\alpha(\mathbf{k})$ (Theorem~\ref{thm:master}(2)) with~\eqref{eq:parseval} (for uniform finite $M$) yields
+\[
+M\bigl(1 - m_{N,h}^2\bigr) \;\ge\; \frac{(n-1)\,m_{N,h}^2}{L^d}\sum_{\mathbf{k}\in\mathcal{K}_{\Lambda_0}(L)} \frac{1}{C_{\mathrm{eff}}|\mathbf{k}|^2 + 2h/D}.
+\]
+Taking $N\to\infty$ along a subsequence realizing $\bar{m}_|(h) := \limsup_{N\to\infty}|m_{N,h}|$ yields $M(1 - \bar{m}_|(h)^2) \ge (n-1)\bar{m}_|(h)^2 \int_{|\mathbf{k}|\le\Lambda_0} (C_{\mathrm{eff}}|\mathbf{k}|^2 + 2h/D)^{-1}\frac{\dd^d k}{(2\pi)^d}$, whose right-hand integral diverges as $h\to 0^+$ in $d\le 2$, forcing $\limsup_{h\to 0^+}\bar{m}_|(h) = 0$.
+\end{proof}
+
+The bound on $M$ is essential. If $M$ grows with $L$, the spins at one site can order among themselves by mean-field interactions, although $K_\alpha=S_{v,\alpha}=0$.
+
+The spectrum has this form if the velocity is a lattice divergence, $v_{j,\alpha}=\sum_{b\ni j}\nabla_b\mathcal{J}_{b,\alpha}$ with $v_{j,\alpha}:=\mathbf{e}_{j,\alpha}\cdot\mathbf{v}_j$, and the bond currents have a bounded power spectrum $S_{\mathcal{J},\alpha}(\mathbf{k})\le C_b$, for example because their correlations are summable. The entropy production may then be as large as we like. For $n\ge3$ it is the projected velocities that must have this form. Conservation of the vector currents, $\mathbf{v}_j = \sum_b \nabla_b\boldsymbol{\mathcal{J}}_b$, does not imply $S_{v,\alpha}(\mathbf{k}) = O(|\mathbf{k}|^2)$, because the fields $\mathbf{e}_{j,\alpha}$ vary from site to site.
+
+The ways around the theorem that we know each violate one of its hypotheses. The strength of conserved noise~\cite{Ikeda2023,MaireKuroda2026}, $D(\mathbf{k}) \propto |\mathbf{k}|^2$, vanishes together with the stiffness, so that their ratio stays bounded, and noise with memory~\cite{Diessel2025} is not white. Under white noise, with fixed $M$ and quadratic stiffness, a lattice system with order in two dimensions needs a current whose spectrum, as $N\to\infty$ and $h\to0$, exceeds every multiple of $|\mathbf{k}|^2$ at long wavelengths. Either the current is not conserved, or the spectrum of the bond currents diverges.
+
+\subsection{Where the stabilization comes from}
+
+The identity $DI=K+hm+P$ of Theorem~\ref{thm:master}(3) shows that a current calms a mode only if its stabilization power $P(\mathbf{k})$ is positive. For planar spins on a lattice these powers add up to zero, so that a current can only shift stability from some modes to others.
+
+\begin{theorem}[Balance of the stabilization, and information flow]
+\label{thm:infoflow}
+Let $n = 2$, with angles $\theta_j \in \T$.
+\begin{enumerate}
+\item On any \emph{single-layer ($M=1$)} autonomous fixed lattice ($\sum_j \partial_{\theta_j} J_j^\theta \equiv 0$, $N = L^d$),
+\begin{equation}
+\frac{1}{N}\sum_{\mathbf{k}\in\BZ_L} P(\mathbf{k}) = -\frac{1}{N}\sum_{j=1}^N \E_\pi[v_j\,\partial_{\theta_j}\ln\pi] = 0.
+\label{eq:uv_ir}
+\end{equation}
+For $M$ layers ($N = M L^d$), the same identity holds over any complete orthonormal basis resolving both the wavevector $\mathbf{k}\in\BZ_L$ and the layer index $a \in \{1,\dots,M\}$:
+\[
+\frac{1}{N}\sum_{a=1}^M\sum_{\mathbf{k}\in\BZ_L} P_a(\mathbf{k}) = -\frac{1}{N}\sum_{x,a}\E_\pi[v_{x,a}\partial_{\theta_{x,a}}\ln\pi] = 0 .
+\]
+\item Consider a coupled $(\boldsymbol{\theta},\mathbf{r})$ Langevin fluid, $\sum_j \partial_{\theta_j} J_j^\theta + \nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}} = 0$. Let $p_{\mathbf{r}} := \int \pi\,\dd\boldsymbol{\theta}$ and $p_{\boldsymbol{\theta}}:=\int\pi\,\dd\mathbf{r}$ be the marginal densities and $\overline{\mathbf{J}}^{\mathbf{r}} := \int \mathbf{J}^{\mathbf{r}}\,\dd\boldsymbol{\theta}$, so that $\nabla_{\mathbf{r}}\cdot\overline{\mathbf{J}}^{\mathbf{r}} = 0$. Assume condition (a) of Appendix~\ref{app:infoflow} and, for particles with a hard core, also condition (b), which says in particular that no current flows through the surface of contact. Then
+\begin{equation}
+-\frac{1}{N}\sum_{j=1}^N \E_\pi[v_j\,\partial_{\theta_j}\ln\pi] = \dot{I}_{\mathbf{r}\to\theta} := \frac{1}{N}\int \mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\pi\,\dd\boldsymbol{\theta}\,\dd\mathbf{r} = \frac{1}{N}\int \mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\!\left(\frac{\pi}{p_{\mathbf{r}} p_{\boldsymbol{\theta}}}\right)\dd\boldsymbol{\theta}\,\dd\mathbf{r},
+\label{eq:infoflow}
+\end{equation}
+which is the positional contribution to the rate of mutual information~\cite{HorowitzEsposito2014}. On hard-core domains the last integral is taken over $\boldsymbol{\theta}$ first. With $\sigma_\theta:=\sigma_{\mathbf{s}}$, the Stratonovich rate $\dot{s}_\theta := \frac{1}{ND}\sum_j \E_\pi[(F_j - h\sin\theta_j)\circ\dot{\theta}_j]$ of angular entropy flow into the medium satisfies
+\begin{equation}
+\dot{s}_\theta = \sigma_\theta - \dot{I}_{\mathbf{r}\to\theta}, \qquad \sigma_\theta \ge 0.
+\label{eq:maxwell_demon}
+\end{equation}
+In particular, $\dot{s}_\theta < 0$ implies $\dot{I}_{\mathbf{r}\to\theta} > \sigma_\theta \ge 0$. Suppose moreover that the positions have a constant positive definite diffusion matrix $D_{\mathbf{r}}$ and drift $\mathbf{G}$, so that $\mathbf{J}^{\mathbf{r}}=\mathbf{G}\pi-D_{\mathbf{r}}\nabla_{\mathbf{r}}\pi$, and a square-integrable velocity $\mathbf{u}:=\mathbf{J}^{\mathbf{r}}/\pi \in L^2(\pi)$, and set $\sigma_{\mathbf{r}}:=\frac1N\E_\pi[\mathbf{u}\cdot D_{\mathbf{r}}^{-1}\mathbf{u}]$ and $\dot{s}_{\mathbf{r}}:=\frac1N\E_\pi[\mathbf{G}\cdot D_{\mathbf{r}}^{-1}\mathbf{u}]$. Then $\dot{s}_{\mathbf{r}} = \sigma_{\mathbf{r}} + \dot{I}_{\mathbf{r}\to\theta}$, and $\dot{s}_\theta + \dot{s}_{\mathbf{r}} = \sigma_{\mathrm{tot}} \ge 0$.
+\end{enumerate}
+\end{theorem}
+
+We prove the theorem in Appendix~\ref{app:infoflow} by an integration by parts. On a lattice the angular current alone has divergence zero, so the sum vanishes, whereas in a fluid the motion of the particles can feed it.
+
+Part (1) says that a current on a lattice cannot calm all modes at once: if $P>0$ for some modes, then $P<0$ for others, and the totals are equal. For $M>1$ the layers must be resolved. The sum over the layer-averaged modes alone equals $-\frac{1}{MN}\sum_{x,a,b}\E_\pi[v_{x,a}\partial_{\theta_{x,b}}\ln\pi]$, and the terms with $a\ne b$ need not cancel.
+
+In part (2), with the convention of~\cite{HorowitzEsposito2014}, $\dot{I}_{\mathbf{r}\to\theta} > 0$ means that the motion of the particles increases the information about the orientations. A positive value of $\dot{s}_\theta$ alone does not determine the sign of $\dot{I}_{\mathbf{r}\to\theta}$. The balance~\eqref{eq:maxwell_demon} also holds for $D_{\mathbf{r}}=0$. The two identities build on the information-flow balance of Horowitz and Esposito~\cite{HorowitzEsposito2014} and on the current--score matrix of Matsumoto, Sasa and Dechant~\cite{MatsumotoSasaDechant2025}. What we add is the link to the spectrum $P(\mathbf{k})$ in Theorem~\ref{thm:master}.
+
+\subsection{How close a current can come to the bound}
+
+Is the inequality~\eqref{eq:quad_I} for a single mode far from what a system can do? A linear model with one auxiliary variable gives an answer, up to a factor of four. A second linear model warns that a current need not help at all.
+
+\begin{theorem}[A two-mode model and a two-layer model]
+\label{thm:saturation}
+\leavevmode
+\begin{enumerate}
+\item Let $a > 0$ be the stiffness of a mode, $D > 0$ the noise, and $\chi \in (0, D/a)$ a prescribed variance, with $R := a\chi/D \in (0,1)$ and $c := D/\chi - a > 0$. The bound~\eqref{eq:quad_I} requires $S_v\ge S_v^{\mathrm{bound}}(\chi) = D^2(\chi^{-1/2} - (a/D)\chi^{1/2})^2$. Among the stationary two-mode linear Gaussian systems
+\[
+\dd\begin{pmatrix}\phi \\ \psi\end{pmatrix} = -\begin{pmatrix}a & -g\\ e & b\end{pmatrix}\begin{pmatrix}\phi \\ \psi\end{pmatrix}\dd t + \begin{pmatrix}\sqrt{2D} & 0\\ 0 & \sqrt{2D_\psi}\end{pmatrix}\dd\mathbf{W}
+\]
+in which $\phi$ has variance $\chi$, the smallest current variance is $S_v^{\mathrm{2\text{-}mode,min}} = 4Dc$. It is attained for every $b > 2c$ and $g > 0$ by $e = \frac{c}{g\chi}(2D+b\chi) > 0$ and $D_\psi = \frac{cD(b-2c)}{g^2} > 0$. Hence
+\begin{equation}
+\frac{S_v^{\mathrm{bound}}(\chi)}{S_v^{\mathrm{2\text{-}mode,min}}(\chi)} = \frac{1 - R}{4} \;\xrightarrow{\;R\to 0^+\;}\; \frac{1}{4}, \qquad \frac{S_v^{\mathrm{2\text{-}mode,min}}(\chi)}{S_v^{\mathrm{bound}}(\chi)} = \frac{4}{1 - R}.
+\label{eq:factor4}
+\end{equation}
+\item In an aligned two-layer nonreciprocal $XY$ lattice with intra-layer stiffness $J$, reciprocal inter-layer coupling $\gamma > 0$, and antagonistic nonreciprocal coupling $\pm\alpha$, the drift matrix of the linearized symmetric and antisymmetric modes is $A(\mathbf{k}) = \begin{pmatrix}\lambda_{\mathbf{k}} & 2\alpha\\ 0 & \lambda_{\mathbf{k}}+2\gamma\end{pmatrix}$. The symmetric mode has the variance
+\begin{equation}
+\Sigma_{++}(\mathbf{k}) = \frac{D}{\lambda_{\mathbf{k}}}\left(1 + \frac{2\alpha^2}{(\lambda_{\mathbf{k}}+\gamma)(\lambda_{\mathbf{k}}+2\gamma)}\right) \;\underset{\mathbf{k}\to\mathbf{0}}{\sim}\; \frac{D(1 + \alpha^2/\gamma^2)}{J|\mathbf{k}|^2}.
+\label{eq:nrxy_enhance}
+\end{equation}
+\end{enumerate}
+\end{theorem}
+
+The proof is in Appendix~\ref{app:saturation}. In part (1) the model comes within a factor of four of the bound when the fluctuations are strongly suppressed, $R\to0^+$ (Figure~\ref{fig:fig1}b). For weaker suppression it is more costly, for example by a factor of $8$ at $R=1/2$. If we use~\eqref{eq:quad_I} with the Fisher information of the model instead of its susceptibility, the factor in the limit $R\to0^+$ is two instead of four. In part (2) the current has the opposite effect: here nonreciprocity increases the long-wave fluctuations.
+
+\emph{More hidden variables do not help.} In (1), the value $4Dc$ is the least possible for any number of hidden variables, Gaussian or not, as long as the drift of $\phi$ is $-a\phi$ plus a function of the hidden variables. We prove this at the end of Appendix~\ref{app:saturation}.
+
+\section{A numerical check with three spins}
+\label{sec:pde}
+
+For three planar spins on a ring, the stationary equation~\eqref{eq:fp} is a partial differential equation on $\T^3$ that can be solved to high accuracy. We take the nonreciprocal drift
+\[
+F_j=-J_+\sin(\theta_j-\theta_{j+1})-J_-\sin(\theta_j-\theta_{j-1}),
+\]
+with $D=1$, $h=0.3$, and four choices of $(J_+,J_-)$, one of them the equilibrium case $J_+=J_-$. There the solution agrees with the Gibbs density to a relative error of $3.5\cdot10^{-14}$. In all four cases the sum of the stabilization powers in~\eqref{eq:uv_ir} vanishes to within $5.1\cdot10^{-15}$. In the three driven cases the single powers do not vanish: $P(0)<0$ is balanced by $P(1)=P(2)>0$ (Figure~\ref{fig:fig1}c). The Cram\'er--Rao inequality and the bound~\eqref{eq:quad_I} hold in every case. Table~\ref{tab:exact_fp} in Appendix~\ref{app:numerics} lists the values.
+
+\section{Dissipation that does not help: a simulation}
+\label{sec:simulations}
+
+A system may dissipate strongly and still gain no order. We show this in simulations of planar spins on the square lattice.
+
+The simulations do not test the lower bounds of Theorem~\ref{thm:bounds}, for two reasons. The bounds concern the limit $N\to\infty$ followed by $h\to0$, and at finite size and field even an equilibrium system has $m_{N,h}>0$ without any dissipation. Moreover, we measure the entropy flow into the medium, $\dot s_{\mathrm{med}}$, which equals the entropy production only in a stationary state. We start each lattice run from ordered and from disordered configurations and compare the two results. All settings and tables are in Appendix~\ref{app:numerics}. It also contains runs with several layers, chains, and spins with three components, and runs of self-propelled particles, which are far too short to test the theorems.
+
+Theorem~\ref{thm:conserved_nogo} says that a current with a quadratic spectrum cannot support order. To see this at work, we drive a planar magnet on the square lattice by a nonreciprocal torque that is a lattice divergence, so that the total torque vanishes. At $L=64$ the torque raises the entropy flow from zero to $8.78$ per spin, and yet the magnetization in the field $h=0.02$ falls from $0.724$ to $0.673$. The susceptibility at the smallest wavevector grows with the size of the system, from $3.10$ at $L=16$ to $21.66$ at $L=64$, nearly as without the torque, where it reaches $18.67$ (Figure~\ref{fig:fig2}). The dissipation does not calm the long waves. We have verified the divergence form for the torque. For the probability current $v$ itself, the spectral bound of the theorem is a separate property that we did not prove.
+
+Noise that conserves the total spin acts in the opposite way. With additive conserved noise the magnetization does not change with $L$. At the smallest wavevector of the largest lattice and $D_0=0.08$, this noise is about a thousand times weaker than the white noise, and the susceptibility is smaller by a similar factor. At this field strength, linear spin-wave theory already explains the effect. The runs therefore say nothing about order at zero field, for which we refer to Maire and Kuroda~\cite{MaireKuroda2026}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\linewidth]{fig2_conserved_current_vs_noise.pdf}
+\caption{Planar spins on the square lattice in the field $h=0.02$. (a) Magnetization. A divergence-form torque of strength $\kappa$ under white noise lowers it below the equilibrium value ($\kappa=0$), although the entropy flow rises to $8.78$ per spin. With conserved noise of strength $D_0$ it does not depend on $L$. (b) Susceptibility at the smallest wavevector. It grows with $L$ under white noise, nearly equally for the three values of $\kappa$, and stays small under conserved noise. Error bars are standard errors, often smaller than the symbols.}
+\label{fig:fig2}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+
+The Mermin--Wagner theorem rules out order in two dimensions at equilibrium. We have shown that this obstruction persists near equilibrium in a quantitative form: a given order $m$ needs at least the entropy production of Theorem~\ref{thm:bounds}, and some currents cannot support order at all.
+
+Our assumptions mark the limits of the method. We assume that the noise is white, isotropic, and not conserved, because conserved noise and noise with memory change the balance between noise and stiffness itself and can lead to order in low dimensions~\cite{Ikeda2023,Diessel2025,MaireKuroda2026}. We also need a continuous symmetry. In vision-cone models on a lattice, the lattice directions reduce the rotation symmetry to a discrete one~\cite{Bandini2024,Dopierala2025}, and our theorems do not apply. Finally, we work with finitely many spins or particles and then take the limit, so that stochastic partial differential equations, such as those of Toner and Tu, would need a cutoff and control of its removal.
+
+In two dimensions the bound is exponentially small unless $m$ is close to one or the noise is strong compared with the stiffness. For a single mode that is strongly suppressed, by contrast, inequality~\eqref{eq:quad_I} is within a factor of four of what a linear model achieves. How much entropy an ordered system really has to produce therefore remains open, and several of the problems below are part of this question.
+
+\begin{conjecture}[Nonreciprocal alignment does not order]
+\label{conj:lattice}
+Let planar spins on $\Z^2$, one per site, align with their four neighbors with constant strengths that may depend on the direction,
+\[
+F_x(\theta)=\sum_{e\in\{\pm e_1,\pm e_2\}}J_e\,\sin(\theta_{x+e}-\theta_x),\qquad J_e\ge0 ,
+\]
+with noise and field as in Theorem~\ref{thm:simple}. Then there is no spontaneous order, whatever the four constants are:
+\[
+\limsup_{h\to0^+}\limsup_{L\to\infty}|m_{L,h}|=0 .
+\]
+\end{conjecture}
+
+If $J_e=J_{-e}$ for both directions, the system is at equilibrium, and this is the Mermin--Wagner theorem. Otherwise each spin follows the neighbor on one side more than the one on the other. Three observations support the conjecture. In linear theory the stationary state is exactly that of the symmetric model with the strengths $(J_e+J_{-e})/2$, so that the variance of long waves grows like $1/|\mathbf{k}|^2$ as at equilibrium. The first nonlinear term that rotations allow is the square of the gradient, and here it is absent, because the drift changes sign when all angles do. And by Theorem~\ref{thm:infoflow}(1), a lattice current that calms some modes must excite others.
+
+\begin{question}[Drifts that are the same at every site]
+\label{q:homogeneous}
+Is there a smooth drift of finite range on $\Z^2$, the same at every site and unchanged when all angles are rotated together, for which planar spins with one spin per site do order?
+\end{question}
+
+Linear theory again says no, because long waves relax at a rate of order $|\mathbf{k}|^2$. If the drift allows the square of the gradient, the phase follows the Kardar--Parisi--Zhang equation~\cite{Grinstein1993,Altman2015}, and in the theory of driven condensates its fluctuations destroy even the algebraic order if the system is isotropic~\cite{Altman2015}. But the angles between neighboring spins can carry a slow field of their own, and such a field could stir the phase, as the random rows do in the following model.
+
+If the drift may change from row to row, order becomes possible in linear theory. Let all rows of the lattice move at the same speed $U$, each to the left or to the right, chosen at random and then fixed, as in the model of transport in layered media by Matheron and de Marsily~\cite{MatheronDeMarsily1980}. Over a distance $\ell$ across the rows, the mean speed varies by about $U/\sqrt\ell$, so a wave of wavenumber $q$ along the rows loses its phase at the rate $qU/\sqrt\ell$, while the stiffness restores it at the rate $J/\ell^2$. Balancing the two, we find $\ell\sim(J/(qU))^{2/3}$ and a damping rate of order $q^{4/3}$ instead of $q^2$. The variance of the wave, summed over the wavenumbers across the rows, is then of order $q^{-2/3}$, which is integrable at $q=0$, and so linear theory predicts order at low noise, with an entropy production of about $0.15\,U^2/J$ per spin. For $U=4J$ and low noise we find $1-m^2\approx0.57\,D/J$ (Appendix~\ref{app:rows}), and the bound of Theorem~\ref{thm:simple} at this order is smaller than the entropy production by a factor of about $3\cdot10^5$. Most of the cost comes from the current in short waves, which the cheapest division avoids. The drift satisfies the hypotheses of Theorem~\ref{thm:simple}. At a fixed field $h$ the current of this model has a spectrum below $C(h)|\mathbf{k}|^2$, but in linear theory $C(h)$ grows without bound as $h\to0$, so that Theorem~\ref{thm:conserved_nogo} does not apply. A proof that this model orders would give a system for which the bound of the theorem can be compared with the true cost.
+
+\begin{question}[The best exponent]
+Is the exponent $8\pi MC_F(1-m^2)/((n-1)Dm^2)$ in~\eqref{eq:bound_2d} the best possible, and which spectrum $S_v(\mathbf{k})$ would attain it? For one mode with a linear drift, Theorem~\ref{thm:saturation}(1) and the remark after it settle the corresponding question. Spins on a lattice are not of this form.
+\end{question}
+
+\begin{question}[Flocks with overlapping particles]
+Suppose that the density around a particle stays bounded on average. Is there then a lower bound for the unweighted entropy production $\sigma_{\mathbf{s}}$ of particles that may overlap?
+\end{question}
+
+The bound~\eqref{eq:bound_softcore} weights each particle with the local density, and a few dense clusters could carry most of the weighted dissipation. Without any condition on the density the answer is no: particles at equilibrium that attract each other can collapse into one cluster, and such a cluster orders without dissipation.
+
+\begin{question}[Quantum systems]
+Do stationary states of local Lindblad equations with a continuous symmetry obey a similar bound, with the quantum entropy production rate in place of $\sigma_{\mathbf{s}}$ and a quantum Fisher information in place of $I(\mathbf{k})$?
+\end{question}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\appendix
+
+\section{Proofs}
+\label{app:proofs}
+
+\subsection{Proof of Theorem~\ref{thm:master}}
+\label{app:master}
+
+\emph{The exchange example.} On the $d$-dimensional periodic hypercubic lattice of side length $L\ge2$, let neighbors interact by an exchange of strength $J$, positive or negative, and let the spins at one site have arbitrary couplings, reciprocal or not. Then $C_F^{\mathrm{sharp}}=|J|$. For $L=2$ the two neighbors $x\pm\hat{\mathbf{e}}_\mu$ coincide and are counted twice.
+
+\begin{proof}
+\emph{Part (1)} follows directly from dividing the current definition $\mathbf{J}_j^{\mathbf{s}} = (\mathbf{F}_j + h\,\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1)\pi - D\,\nabla_{\Sph^{n-1},j}\pi$ in~\eqref{eq:fp} by $\pi > 0$, contracting with $\mathbf{e}_{j,\alpha}$ (noting $\mathbf{e}_{j,\alpha}\cdot\mathbf{P}_{\mathbf{s}_j}\hat{\mathbf{e}}_1 = -s_{j,\alpha}$), and Fourier transforming.
+
+\emph{Part (2).} Holding particle positions $\mathbf{r}$ fixed during angular differentiation, integration by parts in $\mathbf{s}_\ell$ (valid under~\eqref{eq:reg_hyp}) gives $\E_\pi[A_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}] = -\frac{1}{N}\sum_j \E_\pi[\mathcal{L}_{j,\alpha} s_{j,\alpha}] = -m_{N,h}$; Cauchy--Schwarz in $L^2(\pi)$ gives $\chi_\alpha(\mathbf{k}) I_\alpha(\mathbf{k}) \ge m_{N,h}^2$.
+
+\emph{Part (3).} Taking $\operatorname{Re}\E_\pi[\cdot\,S_{-\mathbf{k},\alpha}]$ of~(1) yields $D I_\alpha(\mathbf{k}) = \operatorname{Re}\E_\pi[F^{(h)}_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}] + P_\alpha(\mathbf{k})$. Under~\eqref{eq:reg_hyp}, integration by parts in $\mathbf{s}_j$ gives
+\[
+\operatorname{Re}\E_\pi[F^{(h)}_{\mathbf{k},\alpha} S_{-\mathbf{k},\alpha}] = -\frac{1}{N}\sum_{i,j=1}^N \E_\pi\!\left[\cos(\mathbf{k}\cdot(\mathbf{r}_i - \mathbf{r}_j))\,\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i - h\,s_{i,\alpha})\right],
+\]
+where taking the real part annihilates the imaginary sine component identically even when $\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)$ is nonreciprocal. By global $SO(n)$-equivariance~\eqref{eq:equivariance}, $\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i$ is invariant under simultaneous $L_{1\alpha}$-rotation of all spins, so $\sum_{j=1}^N \mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i) \equiv 0$ identically; adding this zero yields $K_\alpha(\mathbf{k}) + h m_{N,h}$. Applying $P_\alpha(\mathbf{k}) \le \sqrt{S_{v,\alpha}(\mathbf{k}) I_\alpha(\mathbf{k})}$ and solving the quadratic inequality for $\sqrt{I_\alpha(\mathbf{k})}$ yields~\eqref{eq:quad_I}; using $1-\cos x \le x^2/2$ yields~\eqref{eq:CF_sharp}.
+
+\emph{Part (4).} The relation $\mathbf{v}_j\cdot\mathbf{s}_j = 0$ implies $\sum_{\alpha=2}^n s_{j,\alpha} v_{j,\alpha} = -s_{j,1} v_{j,1}$ and $\sum_{\alpha=2}^n s_{j,\alpha}^2 = 1 - s_{j,1}^2$, so direct expansion gives $\sum_{\alpha=2}^n (s_{j,1} v_{j,\alpha} - s_{j,\alpha} v_{j,1})^2 = s_{j,1}^2|\mathbf{v}_j|^2 + v_{j,1}^2$; Cauchy--Schwarz gives $s_{j,1}^2 v_{j,1}^2 \le (1-s_{j,1}^2)(|\mathbf{v}_j|^2 - v_{j,1}^2)$, canceling $s_{j,1}^2 v_{j,1}^2$ to give $v_{j,1}^2 \le (1-s_{j,1}^2)|\mathbf{v}_j|^2$ and hence~\eqref{eq:killing_norm}.
+
+\emph{Part (5)} follows from lattice Parseval on $\BZ_L$, Cauchy--Schwarz across the $M$ spins sharing each spatial site ($(\sum_{a=1}^M X_{x,a})^2 \le M\sum_{a=1}^M X_{x,a}^2$), dropping $\chi_\alpha(\mathbf{0})\ge 0$, Jensen's inequality $\frac{1}{N}\sum_j \E_\pi[s_{j,1}^2] \ge m_{N,h}^2$, and~\eqref{eq:killing_norm}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:bounds}}
+\label{app:bounds}
+
+We first prove the inequalities~\eqref{eq:master_riemann} and~\eqref{eq:master_cont}, and then evaluate the integrals.
+
+\begin{proof}[Proof of~\eqref{eq:master_riemann} and~\eqref{eq:master_cont}]
+At finite $N = M L^d$, $h > 0$, and arbitrary $x_* > 0$, let $\mathcal{K}_\Lambda(L) := \{\mathbf{k}\in\BZ_L : 0 < |\mathbf{k}| \le \Lambda\}$. Because $m = \lim_{h\to 0^+}\liminf_{N\to\infty} m_{N,h} \in (0,1)$, for every sufficiently small fixed $h > 0$ we have $\underline{m}(h) := \liminf_{N\to\infty} m_{N,h} > 0$, so $m_{N,h} > 0$ holds for all sufficiently large $N$ at that $h$ (likewise, if only an iterated limsup stiffness bound $\limsup_{h\to 0^+}\limsup_{N\to\infty} C_F^{\mathrm{avg}}(\pi_{N,h}) \le C_F$ is assumed, then for any $\varepsilon > 0$ we set $\widetilde{C}_F := C_F + \varepsilon$, which bounds $K_\alpha^{(N,h)}(\mathbf{k})/|\mathbf{k}|^2$ for all sufficiently large $N$ at every sufficiently small $h > 0$, and let $\varepsilon \to 0^+$ at the end). Apply Lemma~\ref{lem:waterfilling} pointwise to every $\mathbf{k} \in \mathcal{K}_\Lambda(L)$ and $\alpha \in \{2,\dots,n\}$ with $x_{\mathbf{k}} = (\widetilde{C}_F|\mathbf{k}|^2 + h m_{N,h})/D$ and $s_{\mathbf{k},\alpha} = S_{v,\alpha}(\mathbf{k})/(4D^2)$. Summing over $\alpha$ and $\mathbf{k} \in \mathcal{K}_\Lambda(L)$, dividing by $L^d$, and substituting the inequalities~\eqref{eq:parseval} yields~\eqref{eq:master_riemann} with $\widetilde{C}_F$ in place of $C_F$, if $m_{N,h}>0$.
+Since $m_{N,h} \le 1$, replacing $h m_{N,h}$ by the upper bound $h$ (decreasing the nonnegative right-hand side) yields a deterministic Riemann sum of a smooth bounded function of $\mathbf{k}$ independent of $\pi_{N,h}$; taking $\limsup_{N\to\infty}$ (using $\limsup_{N\to\infty} (1-m_{N,h}^2)/m_{N,h}^2 = (1-\underline{m}(h)^2)/\underline{m}(h)^2$), then $\limsup_{h\to 0^+}$, and finally $\varepsilon \to 0^+$ yields~\eqref{eq:master_cont}.
+\end{proof}
+
+Under the other hypotheses on $K_\alpha$, the same proof gives~\eqref{eq:master_cont} with $C_F|\mathbf{k}|^2$ replaced by the assumed bound. The inequality holds for every $x_*>0$. In one dimension it can be written in terms of $U(x_*) := \Lambda\sqrt{C_F/(Dx_*)}$ and $c_1(U) := \int_0^U 2(\sqrt{u^4+1}-u^2)\,\dd u$ as
+\[
+\frac{M(1-m^2)}{(n-1)m^2} + \frac{M\sigma_{\mathrm{fluct}}}{(n-1)Dx_*^2} \;\ge\; \frac{1}{\pi}\sqrt{\frac{D}{C_F}}\,\frac{c_1(U(x_*))}{\sqrt{x_*}} ,
+\]
+and $c_1(\infty)-c_1(U)\le1/U$. For the stiffness bound $K_\alpha\le C_\nu|k|^\gamma$, the same substitution uses $I_\gamma(U):=\int_0^U2(\sqrt{u^{2\gamma}+1}-u^\gamma)\,\dd u$, with $I_\gamma(\infty) - I_\gamma(U) \le \frac{1}{(\gamma-1)U^{\gamma-1}}$. In both cases the cutoff term does not depend on $x_*$. For the logarithmic stiffness in $d=2$, the function $x(k)$ increases on $(0,\Lambda]$, and we use $\frac{2}{x_*^2}(\sqrt{x^2+x_*^2}-x) \ge (x^2+x_*^2)^{-1/2}$ with $x_* = x(k_0)$. For $|\mathbf{k}|\ge k_0$ we have $x\ge x_*$, hence $(x^2+x_*^2)^{-1/2}\ge1/(\sqrt2\,x)$, and
+\[
+\int_{k_0\le|\mathbf{k}|\le\Lambda}\frac{\dd^2k}{(2\pi)^2}\,\frac1{\sqrt2\,x(|\mathbf{k}|)}=\frac{D}{2\sqrt2\,\pi C_{\mathrm{marg}}}\,\ln\ln\frac{e\Lambda}{k_0}=\frac{2(1-m^2)}{(n-1)m^2}.
+\]
+Half of this cancels the first term on the left of~\eqref{eq:master_cont}, and the other half gives the bound. In $d=1$ we use $\ln(e\Lambda/k) \le \frac{1}{\delta}(e\Lambda/k)^\delta$.
+
+\begin{proof}
+For~(1) ($d=2$), changing variables to $x = C_F k^2/D \in [0, X_\Lambda]$ ($X_\Lambda := C_F\Lambda^2/D$) and using the exact antiderivative $\int_0^{X_\Lambda} \frac{2}{x_*^2}(\sqrt{x^2+x_*^2}-x)\,\dd x = \arsinh(X_\Lambda/x_*) + X_\Lambda(\sqrt{X_\Lambda^2+x_*^2}-X_\Lambda)/x_*^2$, we choose $x_* = X_\Lambda/\sinh\alpha$ with $\alpha := \frac{4\pi M C_F(1-m^2)}{(n-1)Dm^2}$. The $\arsinh(X_\Lambda/x_*)$ term cancels $\frac{M(1-m^2)}{(n-1)m^2}$ identically, and $\coth\alpha - 1 = 2/(e^{2\alpha}-1)$ yields~\eqref{eq:bound_2d}.
+
+\emph{Parts (2) and (3).} Substituting $k = (Dx_*/C_\nu)^{1/\gamma}u$ yields $\int_0^U 2(\sqrt{u^{2\gamma}+1}-u^\gamma)\,\dd u \ge I_\gamma(\infty) - \frac{1}{(\gamma-1)U^{\gamma-1}}$ (using $\sqrt{u^{2\gamma}+1}-u^\gamma \le \frac{1}{2}u^{-\gamma}$ and integration by parts $I_\gamma(\infty) = \frac{2\gamma}{\gamma+1}\int_0^\infty (u^{2\gamma}+1)^{-1/2}\,\dd u = \frac{1}{\gamma+1}B(\frac{1}{2\gamma}, \frac{1}{2}-\frac{1}{2\gamma})$, giving $c_1(\infty) = \Gamma(1/4)^2/(3\sqrt{\pi})$ at $\gamma=2$). Rearranging gives $\frac{\sigma_{\mathrm{fluct}}}{(n-1)D} \ge B\,x_*^{1+1/\gamma} - A_{\Lambda,\gamma}\,x_*^2$ with $B := \frac{I_\gamma(\infty)}{\pi}(D/C_\nu)^{1/\gamma}$; maximizing over $x_* > 0$ at $x_* = [(\gamma+1)B/(2\gamma A_{\Lambda,\gamma})]^{\gamma/(\gamma-1)}$ yields~\eqref{eq:bound_powerlaw} and (at $\gamma=2$, restoring $M$)~\eqref{eq:bound_1d}, while $\gamma=1$ integrates identically to $d=2$ to yield~\eqref{eq:bound_1d_marginal}.
+
+\emph{Part (4).} Weighting Lemma~\ref{lem:waterfilling} by $w_\Lambda(\mathbf{k}) \ge e^{-1/2}$ on $0 < |\mathbf{k}| \le \Lambda$, dividing by $L^d$, extending the nonnegative left-hand sums to all $\mathbf{k} \in \frac{2\pi}{L}\Z^d$ using $w_\Lambda(\mathbf{k}) > 0$, and applying Parseval with $\hat{w}_\Lambda(\mathbf{r}) > 0$ (strictly positive on $\T_L^d$ by Poisson summation) together with $|X_i X_j| \le \frac{1}{2}(X_i^2 + X_j^2)$ yields the weighted master inequality $\frac{\overline{M}_\Lambda^{\perp,(N,h)}}{(n-1)m_{N,h}^2} + \frac{\sigma_{\mathbf{s},w_\Lambda}^{(N,h)}}{(n-1)Dx_*^2} \ge \frac{e^{-1/2}}{L^d}\sum_{0<|\mathbf{k}|\le\Lambda} \frac{2}{x_*^2}(\sqrt{x_{\mathbf{k}}^2+x_*^2}-x_{\mathbf{k}})$ (with $\overline{M}_\Lambda^{\perp,(N,h)} \le M_\Lambda(1-m_{N,h}^2)$ and $\sigma_{\mathbf{s},w_\Lambda}^{(N,h)} \le M_\Lambda\sigma_{\mathbf{s}}^{(N,h)}$ in the hard-core case); passing to $\limsup_{N\to\infty}$, $\limsup_{h\to 0^+}$, and $\varepsilon\to 0^+$ with the uniform bounds $(C_F, M_\Lambda)$ or $(C_F, \overline{M}_\Lambda^\perp)$ fixed prior to optimizing $x_*$ yields~\eqref{eq:bound_offlattice} and~\eqref{eq:bound_softcore}.
+\end{proof}
+
+\subsection{Proof of Corollary~\ref{cor:watson}}
+\label{app:watson}
+
+For $\Lambda=\pi$ the limit in~\eqref{eq:watson} is $1024/\pi^4\approx10.512$. For $C_F=D=1$ and $n=2$ the ratio is $10.51$ at $m=0.50$, $6.47$ at $m=0.90$ and $3.04$ at $m=0.95$. For the disk with the area of the zone, which is not contained in it, the limit is $64/\pi^2\approx6.485$.
+
+\begin{proof}
+Using the exact $\Z^2$ Green's-function asymptotics
+\[
+\int_{[-\pi,\pi]^2}\frac{\dd^2 k}{(2\pi)^2}\,\frac{1}{\lambda(\mathbf{k})/C_F + \delta} = \frac{1}{4\pi}\ln\!\left(\frac{32}{\delta}\right) + O(\delta\ln\delta)
+\]
+together with the universal shift $\frac{1}{4\pi}\int_0^\infty [(u^2+1)^{-1/2}-(u+1)^{-1}]\,\dd u = \frac{1}{4\pi}\ln 2$ gives
+\[
+\frac{C_F}{D}\int_{[-\pi,\pi]^2}\frac{\dd^2 k}{(2\pi)^2}\,\frac{1}{\sqrt{(\lambda(\mathbf{k})/D)^2 + x_*^2}} = \frac{1}{4\pi}\ln\!\left(\frac{64 C_F}{D x_*}\right) + O(x_*\ln x_*),
+\]
+compared to $\frac{1}{4\pi}\ln(2C_F\Lambda^2/(Dx_*))$ on the disk. Multiplying the stationarity matching condition by $C_F/D$ and equating these expressions to $\frac{C_F}{D}\frac{1-m^2}{(n-1)m^2} = \frac{\alpha}{4\pi}$ yields $x_*^{\Z^2} = \frac{64 C_F}{D} e^{-\alpha}[1 + O(\alpha e^{-\alpha})]$ versus $x_*^{\mathrm{disk}} = \frac{2C_F\Lambda^2}{D}e^{-\alpha}[1 + O(e^{-2\alpha})]$, so $x_*^{\Z^2}/x_*^{\mathrm{disk}} \to 32/\Lambda^2$; squaring in $\sigma \sim \frac{(n-1)D^2}{8\pi C_F}x_*^2$ yields~\eqref{eq:watson} with relative correction $O(\alpha e^{-\alpha})$. Substituting $x_* = C_F k_*^2/D$ into $\sigma_{\mathrm{fluct}} \sim \frac{(n-1)D^2}{8\pi C_F}x_*^2 = \frac{(n-1)C_F}{8\pi}k_*^4$ gives $k_* = [8\pi\sigma_{\mathrm{fluct}}/((n-1)C_F)]^{1/4}$ and hence~\eqref{eq:Lstar}.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:infoflow}}
+\label{app:infoflow}
+
+The theorem uses the following conditions.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Integrability.} The functions $\mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\pi$ and $(\ln\pi)\,\nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}}$ lie in $L^1(\Omega\times\T^N)$, and $\overline{\mathbf{J}}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln p_{\mathbf{r}} \in L^1(\Omega)$.
+\item \emph{Hard core.} On hard-core domains $\Omega_{\mathrm{hc}}$ with $0 < r_{\mathrm{hc}} < L/2$, $\mathbf{J}^{\mathbf{r}}$ is uniformly bounded on $\Omega_{\mathrm{hc}}\times\T^N$, extends continuously jointly in $(\boldsymbol{\theta},\mathbf{r})$ to every single-contact configuration, and satisfies $\hat{\mathbf{n}}\cdot\mathbf{J}^{\mathbf{r}} = 0$ there.
+\end{enumerate}
+
+\begin{proof}
+Integration by parts in $\boldsymbol{\theta}$ gives $-\frac{1}{N}\sum_j \E_\pi[v_j\partial_{\theta_j}\ln\pi] = \frac{1}{N}\int (\ln\pi)\sum_j \partial_{\theta_j} J_j^\theta$, which vanishes on an autonomous fixed lattice (giving~\eqref{eq:uv_ir} by Parseval completeness for $M=1$ or a complete layer-resolved basis) and equals $-\frac{1}{N}\int(\ln\pi)(\nabla_{\mathbf{r}}\cdot\mathbf{J}^{\mathbf{r}}) = \frac{1}{N}\int\mathbf{J}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln\pi = \dot{I}_{\mathbf{r}\to\theta}$ off-lattice.
+
+On hard-core domains $\Omega_{\mathrm{hc}}$ with $0 < r_{\mathrm{hc}} < L/2$, this integration by parts is justified by a two-step cutoff and truncation: apply the torus divergence theorem with the smooth cutoff $\psi_\varepsilon(\mathbf{r}) := \prod_{i<j}\eta((|\mathbf{d}_{ij}| - r_{\mathrm{hc}})/\varepsilon) \in C_c^\infty(\Omega_{\mathrm{hc}})$ (with $\eta$ smooth, $\eta = 0$ on $(-\infty,1]$ and $\eta = 1$ on $[2,\infty)$) to bounded truncations $\varphi_k := T_k(\ln\pi)$ ($T_k$ smooth, $T_k(u) = u$ for $|u| \le k$, $|T_k| \le 2k$, $|T_k'| \le C$ with $C$ independent of $k$), sending $\varepsilon \to 0^+$ first (uniform boundedness $|\varphi_k\mathbf{J}^{\mathbf{r}}| \le 2k\,\|\mathbf{J}^{\mathbf{r}}\|_\infty$, pairwise polar coordinates canceling $1/\varepsilon$, measure-zero multiple-contact set, and joint continuity with $\hat{\mathbf{n}}\cdot\mathbf{J}^{\mathbf{r}} = 0$ at single contacts drive the boundary term to $0$ by dominated convergence) and $k \to \infty$ second (the stated $L^1$ bounds dominate the bulk terms).
+
+By dominated convergence on compact $\T^N$, uniform boundedness and joint single-contact continuity pass to $\overline{\mathbf{J}}^{\mathbf{r}} = \int_{\T^N}\mathbf{J}^{\mathbf{r}}\,\dd\boldsymbol{\theta}$, so the identical two-step argument on $T_k(\ln p_{\mathbf{r}})$ yields $\int_{\Omega_{\mathrm{hc}}}\overline{\mathbf{J}}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln p_{\mathbf{r}}\,\dd\mathbf{r} = 0$, and integrating over $\boldsymbol{\theta}$ first at fixed $\mathbf{r}\in\Omega_{\mathrm{hc}}$ gives the final equality of~\eqref{eq:infoflow} using only $\overline{\mathbf{J}}^{\mathbf{r}}\cdot\nabla_{\mathbf{r}}\ln p_{\mathbf{r}} \in L^1(\Omega_{\mathrm{hc}})$.
+
+Equation~\eqref{eq:maxwell_demon} follows upon averaging over $j = 1,\dots,N$: $\frac{1}{N}\sum_{j=1}^N \E_\pi[(F_j - h\sin\theta_j)\circ\dot{\theta}_j] = \frac{1}{N}\sum_{j=1}^N \E_\pi[(D\partial_{\theta_j}\ln\pi + v_j)v_j] = D(\sigma_\theta - \dot{I}_{\mathbf{r}\to\theta})$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:saturation}}
+\label{app:saturation}
+
+\begin{proof}
+In~(1), let the stationary covariance matrix be $\Sigma = \begin{pmatrix}\chi & \rho\\ \rho & \nu\end{pmatrix} \succ 0$ solving $A\Sigma + \Sigma A^\top = \mathrm{diag}(2D, 2D_\psi)$, and set $Z := g^2\nu - c^2\chi > 0$. Decomposing $\psi = (\rho/\chi)\phi + \tilde{\psi}$ ($\tilde{\psi}\perp\phi$, $\E[\tilde{\psi}^2] = Z/g^2$) eliminates the $\phi$-component of $v_\phi$ identically and yields $S_v^{\mathrm{2\text{-}mode}} = (\sqrt{Z} + Dc/\sqrt{Z})^2 \ge 4Dc$, with equality at $Z = Dc$ realized by the stated $(e, D_\psi)$.
+
+Part~(2) follows directly by solving $A(\mathbf{k})\Sigma(\mathbf{k}) + \Sigma(\mathbf{k})A(\mathbf{k})^\top = 2D\,\mathbf{I}_2$.
+\end{proof}
+
+\emph{More hidden variables do not help.} We show that in (1) the value $4Dc$ is the least possible for any number of hidden variables, Gaussian or not. Let the drift of $\phi$ be $-a\phi+G(z)$, with any function $G$ of any number of other variables $z$, and let the state be stationary with $\E[\phi]=0$ and $\E[\phi^2]=\chi$, with enough integrability for the following steps. Write $S=\partial_\phi\ln\pi$ and $I=\E[S^2]$. An integration by parts gives $\E[\phi S]=-1$, so that $S=-\phi/\chi+S'$ with $\E[\phi S']=0$ and $\E[S'^2]=I-1/\chi$. Since $\E[\phi^2]$ is constant in time, $\E[\phi v]=0$. Hence
+\[
+DI=a-\E[vS']\le a+\sqrt{S_v\,(I-1/\chi)},
+\]
+and with $u=I-1/\chi$ we obtain $S_v\ge(Du+c)^2/u\ge4Dc$. The first of these two inequalities is that of Matsumoto, Sasa and Dechant~\cite[Appendix~E]{MatsumotoSasaDechant2025}.
+
+\section{Theorem~\ref{thm:bounds}, continued}
+\label{app:boundsmore}
+
+\subsection{Power-law interactions}
+\label{app:powerlaw}
+
+We state part (3) of Theorem~\ref{thm:bounds}, for one spin per site ($M=1$). The proof is in Appendix~\ref{app:bounds}.
+
+Assume the following bounds for $K_\alpha^{(N,h)}$ on $0<|\mathbf{k}|\le\Lambda$, with constants independent of $N$ and $h$.
+\begin{itemize}
+\item Let $d=1$, $\nu\in(2,3)$, $\gamma:=\nu-1\in(1,2)$, and $K_\alpha^{(N,h)}(k) \le C_\nu|k|^\gamma$. With $I_\gamma(\infty) := \Gamma(\frac{1}{2\gamma})\Gamma(\frac{1}{2}-\frac{1}{2\gamma})/((\gamma+1)\sqrt{\pi})$ and $A_{\Lambda,\gamma} := \frac{1-m^2}{(n-1)m^2} + \frac{D}{\pi(\gamma-1)C_\nu\Lambda^{\gamma-1}}$,
+\begin{equation}\tag{15}
+\sigma_{\mathrm{fluct}} \;\ge\; (n-1)\,D\,\frac{(\gamma-1)(\gamma+1)^{\frac{\gamma+1}{\gamma-1}}}{(2\gamma)^{\frac{2\gamma}{\gamma-1}}}\left(\frac{I_\gamma(\infty)}{\pi}\right)^{\frac{2\gamma}{\gamma-1}}\left(\frac{D}{C_\nu}\right)^{\frac{2}{\gamma-1}} A_{\Lambda,\gamma}^{-\frac{\gamma+1}{\gamma-1}}.
+\label{eq:bound_powerlaw}
+\end{equation}
+\item Let $d=1$, $\nu=2$, and $K_\alpha^{(N,h)}(k) \le C_2|k|$. Then
+\begin{equation}\tag{16}
+\sigma_{\mathrm{fluct}} \;\ge\; \frac{2(n-1)\,C_2\,\Lambda^2}{\pi}\,\frac{1}{\exp\!\left(\dfrac{2\pi C_2(1-m^2)}{(n-1)Dm^2}\right) - 1}.
+\label{eq:bound_1d_marginal}
+\end{equation}
+\item Let $(d,\nu)=(2,4)$ or $(1,3)$, and $K_\alpha^{(N,h)}(\mathbf{k}) \le C_{\mathrm{marg}}|\mathbf{k}|^2\ln(e\Lambda/|\mathbf{k}|)$. For $d=2$, set $x(k) := \frac{C_{\mathrm{marg}}}{D}k^2\ln(e\Lambda/k)$. Then
+\[
+\sigma_{\mathrm{fluct}} \ge \frac{1-m^2}{m^2}\, D\,x(k_0)^2 > 0
+\qquad\text{with}\qquad
+k_0 := e\Lambda\exp\Bigl(-\exp\Bigl(\frac{4\pi\sqrt{2}\,C_{\mathrm{marg}}(1-m^2)}{(n-1)Dm^2}\Bigr)\Bigr) < \Lambda .
+\]
+For $d=1$, the bound~\eqref{eq:bound_powerlaw} holds with $\gamma=2-\delta$ and $C_\nu=(e\Lambda)^\delta C_{\mathrm{marg}}/\delta$, for every $\delta\in(0,1)$.
+\end{itemize}
+
+The hypotheses hold if the angular derivatives of the drift decay like the interaction, $|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)| \le c_0|\mathbf{d}_{ij}|^{-\nu}$ with $c_0$ independent of $N$ and $h$. Decay of the drift itself is not enough.
+
+\subsection{When the hypotheses hold, and limiting cases}
+\label{app:hypotheses}
+
+\emph{Part (1).} The hypothesis on $K_\alpha$ holds, for instance, if $C_F^{\mathrm{sharp}}$ is finite uniformly in $N$ and $h$, or if $\limsup_{h\to0^+}\limsup_{N\to\infty}C_F^{\mathrm{avg}}(\pi_{N,h})\le C_F$.
+
+\emph{Part (2).} For $M=1$ and small $m$, or for $D/(C_F\Lambda)\ll(1-m^2)/((n-1)m^2)$, the bound is asymptotic to $0.0404\,(D^3/C_F^2)\,(n-1)^4m^6/(1-m^2)^3$.
+
+\emph{Part (4), hard core.} Here $C_F^{\mathrm{sharp}}$ is uniformly finite if the interactions have finite range and the angular derivatives of the drift are bounded, or if $\sum_{j\neq i}|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)|\,|\mathbf{d}_{ij}|^2 \le 2C_F$. The constant $M_\Lambda$ has the dimension of a density, and the bounds do not depend on the global density. If the other noise is independent and nondegenerate, they are also bounds for $\sigma_{\mathrm{tot}}$.
+
+\emph{Part (4), particles that may overlap.} Both hypotheses follow from one simple condition. Suppose that the interactions have a finite range $R$, that $|\mathcal{L}_{j,\alpha}(\mathbf{e}_{i,\alpha}\cdot\mathbf{F}_i)|\le B$ for $i\ne j$, and that the density around a particle stays bounded on average,
+\[
+\limsup_{h\to0^+}\limsup_{N\to\infty}\,\frac1N\sum_{i=1}^N\E_{\pi_{N,h}}[D_i(\mathbf r)]\le\bar\rho<\infty .
+\]
+Then (ii) holds with $\overline{M}_\Lambda^\perp=\bar\rho$, because $1-s_{i,1}^2\le1$. The kernel satisfies $\hat w_\Lambda(\mathbf r)\ge w_R:=\frac{\Lambda^2}{2\pi}e^{-\Lambda^2R^2/2}$ for $|\mathbf r|\le R$, so the mean number of particles within the distance $R$ of a given one is at most $\bar\rho/w_R$ in the limit, and (i) holds with $C_F=\frac12BR^2\bar\rho/w_R$. If higher moments of the density are bounded as well, then $\overline{M}_\Lambda^\perp$ becomes small as $m\to1$: for $p>1$,
+\[
+\overline{M}_\Lambda^{\perp,(N,h)} \le \|D_\Lambda\|_{L^p(\pi_{N,h})}\,(1-m_{N,h}^2)^{1-1/p},\qquad
+\|D_\Lambda\|_{L^p(\pi_{N,h})} := \Bigl(\frac1N\sum_{i=1}^N\E_{\pi_{N,h}}[D_i(\mathbf{r})^p]\Bigr)^{1/p}.
+\]
+
+\section{Numerical details}
+\label{app:numerics}
+
+The archive \href{https://doi.org/10.5281/zenodo.25465773}{doi:10.5281/zenodo.25465773} contains the programs and the data of the simulations and of the calculation for three spins.
+
+\subsection{Three spins on a ring}
+
+We discretize $\T^3$ with $N_g=31$ Fourier modes per angle and solve the linear system by GMRES, with the exact inverse of the Laplacian as preconditioner. The discrete residual and the divergence of the current are at most $7.8\cdot10^{-16}$. As a diagnostic, on a finer grid of $47^3$ points the residual of the interpolated density, normalized to mean one, is between $2.4\cdot10^{-11}$ and $1.5\cdot10^{-10}$. The entropy balance holds within $1.9\cdot10^{-15}$. A second program, with sixth-order finite differences on $18^3$ points and a sparse direct solver, gives the same $m$, $\sigma$ and $\sigma_{\mathrm{fluct}}$ within $2.3\cdot10^{-5}$.
+
+\begin{table}[t]
+\centering
+\caption{Three planar spins on a ring, with $D=1$ and $h=0.3$. The second column is the largest residual on the grid of $47^3$ points, $\sigma_{k=0}$ is the part of the entropy production that belongs to the uniform rotation, and the last two columns show the balance~\eqref{eq:uv_ir}. The displayed $P(k)$ are rounded.}
+\label{tab:exact_fp}
+\footnotesize
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Regime $(J_+, J_-)$ & Residual & $m$ & $\sigma$ & $\sigma_{k=0}$ & $\sigma_{\mathrm{fluct}}$ & $|\frac{1}{3}\sum_k P(k)|$ & $[P(0), P(1), P(2)]$ \\
+\midrule
+Equilibrium $(0.8, 0.8)$ & $1.5\times 10^{-10}$ & $0.27721$ & $0$ & $0$ & $0$ & $8.7\times 10^{-19}$ & $[0,\; 0,\; 0]$ \\
+Moderate $(1.2, 0.4)$ & $1.3\times 10^{-10}$ & $0.27564$ & $0.09024$ & $0.02755$ & $0.06269$ & $1.3\times 10^{-15}$ & $[-0.000465,\; +0.000233,\; +0.000233]$ \\
+Strong $(1.5, 0.1)$ & $1.3\times 10^{-10}$ & $0.27270$ & $0.27653$ & $0.08456$ & $0.19197$ & $1.7\times 10^{-15}$ & $[-0.001320,\; +0.000660,\; +0.000660]$ \\
+Antagonistic $(1.2, -0.4)$ & $2.4\times 10^{-11}$ & $0.20572$ & $0.48748$ & $0.23768$ & $0.24980$ & $1.2\times 10^{-15}$ & $[-0.001998,\; +0.000999,\; +0.000999]$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+For Figure~\ref{fig:fig1}(b) we drew $60\,000$ linear systems for each of one, two and three hidden variables. All couplings and rates lie between $0.03$ and $30$ and the noise of the hidden variables between $10^{-3}$ and $10^3$, in units of $a$ and $D$, uniformly in the logarithm, and the couplings have random signs. Of these systems $23\,556$ are stable with $R<1$, and none has a current below $4(1-R)/R$. The figure shows the first $1000$ of each kind.
+
+\subsection{General remarks on the simulations}
+
+We measure transverse fluctuations in a field $h>0$, relative to the fixed direction $\hat{\mathbf{e}}_1$, as in Theorem~\ref{thm:master}. At $h=0$ we measure them relative to the direction of the instantaneous magnetization. This direction depends on all spins, and the theorem does not cover such observables.
+
+All simulations use double precision. On lattices, half of the replicas start ordered and half disordered, and we report
+\[
+z_{\mathrm{c/h}} := \frac{|m_{\mathrm{cold}} - m_{\mathrm{hot}}|}{\sqrt{\mathrm{SEM}_{\mathrm{cold}}^2 + \mathrm{SEM}_{\mathrm{hot}}^2}} .
+\]
+A small value shows that $m$ does not depend on the start. It does not prove that the full distribution is stationary. In a field we measure $m_{\mathrm{lab}} = \E[\frac{1}{N}\sum_j \cos\theta_j]$ and $\chi_{\mathrm{lab}}(\mathbf{k}) = \E[|N^{-1/2}\sum_j e^{\ii\mathbf{k}\cdot\mathbf{r}_j}\sin\theta_j|^2]$. The entropy flow into the medium is computed from the divergence of the drift, and it satisfies $\sigma(t) = \dot{s}_{\mathrm{med}}(t) + \frac{1}{N}\frac{\dd S_{\mathrm{sys}}}{\dd t}$, so that it equals the entropy production only in a stationary state.
+
+\subsection{Conserved torque and conserved noise}
+
+The lattices have $L=16,32,48,64$, with $J=1$, $D=0.8$ and $24$ replicas. The torque is built from antisymmetric bond currents, $F_{\mathbf{k}}^{\mathrm{cons}} = (1-e^{-\ii k_x})T_{x,\mathbf{k}} + (1-e^{-\ii k_y})T_{y,\mathbf{k}}$, and has strength $\kappa=0,1.5,3$. We equilibrate for a time $500$ and measure for $250$. In the field $h=0.02$ the largest $z_{\mathrm{c/h}}$ is $2.45$, at $L=48$ and $\kappa=1.5$; including the runs at $h=0$ it is $3.05$, at $L=64$ and $\kappa=0$. At $h=0$, where we measure in the frame of the instantaneous magnetization, the susceptibility at the smallest wavevector also grows, from $3.95$ to $44.25\pm2.89$ at $\kappa=3$, and the magnetization at $L=64$ is $0.596$, $0.658$ and $0.612$ for the three values of $\kappa$.
+
+For additive conserved noise, $D(\mathbf{k}) = 2D_0(2-\cos k_x - \cos k_y)$, the times are $400$ and $200$. The starts are ordered up to angles of $0.08$ or moderately disordered with angles of $0.80$, so that no vortices are frozen in. Here the largest $z_{\mathrm{c/h}}$ is $1.65$ for $h=0.02$ and $2.41$ including $h=0$. Linear spin-wave theory predicts $\chi(\mathbf{k}_1) \simeq D_0\lambda(\mathbf{k}_1)/(J\lambda(\mathbf{k}_1)+h) \approx 0.0260$ for $D_0=0.08$ and $L=64$, close to the measured $0.0235\pm0.0012$. Maire and Kuroda~\cite{MaireKuroda2026} show that additive conserved noise in the planar magnet still permits rare windings, which lead to very slow algebraic correlations, and that a multiplicative form of the noise can stabilize long-range order.
+
+\begin{table}[t]
+\centering
+\caption{Planar spins on the square lattice with $J=1$ and $h=0.02$. Upper part: white noise with $D=0.8$ and a divergence-form torque of strength $\kappa$. Lower part: additive conserved noise of strength $D_0$. Here $\dot{s}_{\mathrm{med}}$ is the entropy flow into the medium per spin, and $\mathbf{k}_1$ is the smallest wavevector, averaged over the two lattice directions.}
+\label{tab:conserved}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Noise and torque & $L$ & $m_{\mathrm{lab}}$ & $z_{\mathrm{c/h}}$ & $\dot{s}_{\mathrm{med}}$ & $\chi_{\mathrm{lab}}(\mathbf{k}_1)$ \\
+\midrule
+White noise, $\kappa=0$ (equilibrium) & $16$ & $0.6864 \pm 0.0115$ & $0.58$ & $+0.0005 \pm 0.0018$ & $3.06 \pm 0.10$ \\
+ & $64$ & $0.7238 \pm 0.0012$ & $0.23$ & $-0.0004 \pm 0.0005$ & $18.67 \pm 0.84$ \\
+White noise, $\kappa=1.5$ & $16$ & $0.6736 \pm 0.0107$ & $0.01$ & $+2.1849 \pm 0.0038$ & $3.17 \pm 0.11$ \\
+ & $64$ & $0.7125 \pm 0.0013$ & $0.14$ & $+2.1845 \pm 0.0008$ & $20.50 \pm 1.18$ \\
+White noise, $\kappa=3$ & $16$ & $0.5986 \pm 0.0313$ & $0.85$ & $+8.7720 \pm 0.0078$ & $3.10 \pm 0.13$ \\
+ & $64$ & $0.6725 \pm 0.0018$ & $0.95$ & $+8.7768 \pm 0.0018$ & $21.66 \pm 1.11$ \\
+\midrule
+Conserved noise, $D_0=0.08$ & $16$ & $0.95783 \pm 3.9\times10^{-5}$ & $1.45$ & --- & $0.072 \pm 0.002$ \\
+ & $64$ & $0.95772 \pm 1.5\times10^{-5}$ & $0.09$ & --- & $0.0235 \pm 0.0012$ \\
+Conserved noise, $D_0=0.12$ & $16$ & $0.93399 \pm 6.5\times10^{-5}$ & $0.60$ & --- & $0.100 \pm 0.002$ \\
+ & $64$ & $0.93379 \pm 1.9\times10^{-5}$ & $0.80$ & --- & $0.0366 \pm 0.0021$ \\
+Conserved noise, $D_0=0.16$ & $16$ & $0.90669 \pm 1.3\times10^{-4}$ & $1.19$ & --- & $0.154 \pm 0.004$ \\
+ & $64$ & $0.90651 \pm 2.7\times10^{-5}$ & $0.86$ & --- & $0.1107 \pm 0.0065$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Flocks}
+
+We simulated particles in the plane that align with their neighbors, repel each other softly, and propel themselves with speed $v_0$ along their orientation. They have density $\rho=1$ and noise $D_\theta=D_r=0.15$, and move in a field $h=0.002$ or $0.005$. The time step is $0.002$. The alignment has strength $2$ and weight $(1-r^2/R_{\mathrm{align}}^2)^2$ with $R_{\mathrm{align}}=1.5$. The repulsion has strength $k_{\mathrm{rep}}=4$ and range $R_{\mathrm{rep}}=0.6$. We record the wavevectors
+\[
+\tfrac{2\pi}{L}\,\{(1,0),(0,1),(1,1),(1,-1),(2,0),(0,2),(2,1),(3,0)\} .
+\] The equilibration and measuring times are $8$ and $8$ for $N\le2048$, $7$ and $7$ for $N=4096$, and $6$ and $6$ for $N=8192$. The quoted errors are block errors without a correction for autocorrelation.
+
+The flocks that start ordered stay ordered, with $m$ between $0.94$ and $0.95$, and most of the measured susceptibilities lie below the bound
+\[
+\chi_{\mathrm{eq}}^{\mathrm{LB}}(\mathbf{k})=\frac{m^2D_\theta}{K(\mathbf{k})+hm}
+\]
+that Theorem~\ref{thm:master} would give at equilibrium (Figure~\ref{fig:fig3}a). This is no sign of a current. The runs are much shorter than the relaxation time of the long waves, which is about $174$ for the smallest wavevector at $N=8192$ and $h=0.002$, while the run lasts $12$. Since the flocks start with nearly parallel headings, the long waves are still growing when we measure them. Linear theory without any current predicts the mean value $\chi_{\mathrm{eq}}^{\mathrm{LB}}(\mathbf{k})\,(1-e^{-2\lambda t})$ at time $t$, where $\lambda=(K(\mathbf{k})+hm)/m^2$. Averaged over the measuring time and over all modes of the eleven runs with an ordered start, the ratio of the measured to the predicted value is $0.96\pm0.07$ (Figure~\ref{fig:fig3}b shows the five runs with $N=2048$ and different speeds). The runs therefore show an ordered state at a finite time. They do not show that a current suppresses its fluctuations.
+
+The angular entropy flow is $\dot{s}_\theta^{\mathrm{med}} = \frac{1}{ND_\theta}\sum_i\E[F_{\theta,i}^2 + D_\theta\partial_{\theta_i}F_{\theta,i}]$. It depends more on the start than on the speed (Figure~\ref{fig:fig3}c). After an ordered start it lies between $0.37$ and $0.46$ for self-propelled particles and is $0.362\pm0.022$ for passive ones. After a disordered start, passive particles stay disordered, with a flow of $1.303\pm0.042$. Even the passive particles are not at equilibrium, because the alignment force has no counterpart in the motion of the positions~\cite{Agranov2025}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.76\linewidth]{fig3_2d_flocking_bogoliubov_infoflow.pdf}
+\caption{Self-propelled particles in a weak field, followed for a short time. (a) Susceptibility at the eight recorded wavevectors for $N=8192$, $v_0=1$ and $h=0.002$, after an ordered start (circles). It lies below the lower bound $\chi_{\mathrm{eq}}^{\mathrm{LB}}$ that holds for a stationary state without a current (dashed), but it agrees in size with the growth from the ordered start that linear theory predicts without any current (solid line). (b) Ratio of the measured susceptibility to this predicted growth for $N=2048$ and $h=0.005$ after an ordered start, averaged over the eight wavevectors. The bars show the standard error of the eight values. (c) Angular entropy flow in the same runs and in two runs with a disordered start. After an ordered start, passive particles ($v_0=0$) give a value similar to that of self-propelled ones; the disordered start changes it much more. The standard errors in (c) are about as large as the symbols or smaller.}
+\label{fig:fig3}
+\end{figure}
+
+\subsection{Rows at random speeds}
+\label{app:rows}
+
+This is the linear theory of the model in Section~\ref{sec:discussion}. Row $y$ of the square lattice moves at the speed $u_y=\pm U$, with random signs. For a wavenumber $q$ along the rows, the angles relax with the matrix
+\[
+A(q)=J\,(2-2\cos q)\,\mathbf I+J\,\Delta+\ii\,\sin q\;\mathrm{diag}(u_y),\qquad (\Delta\phi)_y=2\phi_y-\phi_{y+1}-\phi_{y-1}.
+\]
+The covariance $\Sigma$ solves $A\Sigma+\Sigma A^*=2D\,\mathbf I$, and the velocity of the probability current is $(D\Sigma^{-1}-A)\,\theta$. We solved these equations for $384$ rows, three draws of the signs and $48$ values of $q$ between $10^{-3}$ and $\pi$. At small $q$ the variance grows like $q^{-2/3}$. To first order in $D$ we find $1-m^2\approx0.57\,D/J$ at $U=4J$ and $0.47\,D/J$ at $U=8J$, and runs with $192$ rows agree within $2\%$. To second order in $U$, the entropy production per spin is
+\[
+\frac{U^2}{J}\int_{-\pi}^{\pi}\frac{\dd q}{2\pi}\,\sin^2q\int_{-\pi}^{\pi}\!\int_{-\pi}^{\pi}\frac{\dd k\,\dd k'}{(2\pi)^2}\;\frac{2}{8-4\cos q-2\cos k-2\cos k'}\;\approx\;0.1526\,\frac{U^2}{J},
+\]
+and the numerical solution stays within $1\%$ of this value up to $U=8J$. We did not simulate the nonlinear model.
+
+\subsection{Layers, chains, and spins with three components}
+
+We also looked at lattices with two layers that chase each other, at chains, and at spins with three components (Figure~\ref{fig:fig4}). In the two-layer planar model (panels a and b) the magnetization per layer falls from $0.66$ at $L=16$ to $0.10$ at $L=64$, although the system dissipates at each size. The part of the entropy flow that comes from uniform rotation falls at the same time from $67\%$ to $2\%$. When one layer drives the other without feedback, equation~\eqref{eq:nrxy_enhance} predicts that the long-wave fluctuations double, and we find a factor of $2.23$ at $L=64$.
+
+The comparison with $n=3$ shows how much the number of transverse directions matters. It halves the exponent in~\eqref{eq:bound_2d}, and for the parameters in Figure~\ref{fig:fig4}c this raises the bound by a factor between $10^{26}$ and $10^{67}$. Even so, the bound remains far below the measured entropy flow.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\linewidth]{fig4_nrxy_chasing_and_1d_o3.pdf}
+\caption{(a) Magnetization per layer for two layers of planar spins with nonreciprocal coupling at $h=0$. (b) Entropy flow in the same systems, divided into the part of the uniform rotation and the remainder. (c) Measured entropy flow (circles) for driven chains ($L=64$ and $128$, $h=0.05$) and for two layers with $n=3$ ($L=32$, $h=0$), compared with the lower bounds~\eqref{eq:bound_1d} and~\eqref{eq:bound_2d} at the measured values of $m$ (squares). The two strips have different scales. Triangles: the bound for $n=2$ at the same $m$ and $D$. The bounds hold for infinite systems, and here they serve only to compare orders of magnitude.}
+\label{fig:fig4}
+\end{figure}
+
+\emph{Chains of planar spins} ($L=32,64,128$, $D=0.30$). At equilibrium with $h=0.05$ the ratio $\chi I/m^2$ at the smallest wavevector, which is at least $1$ by Theorem~\ref{thm:master}(2), is $1.141\pm0.042$, $1.086\pm0.050$ and $0.964\pm0.049$; the last value lies below $1$ by less than its standard error. The entropy flow vanishes within $1.04$ standard errors. An asymmetric coupling $\delta J$ around the ring drives a current but leaves the Gibbs state stationary, and the exact transfer matrix then gives $\langle M^2\rangle=0.338$, $0.170$ and $0.085$ at $h=0$. For $\delta J=0$, $0.4$ and $0.8$ all measured values agree with these within $1.2$ standard errors:
+\begin{center}\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+$\langle M^2\rangle$ & $L=32$ & $L=64$ & $L=128$ \\
+\midrule
+$\delta J=0$ & $0.344\pm0.013$ & $0.173\pm0.009$ & $0.092\pm0.006$ \\
+$\delta J=0.4$ & $0.345\pm0.014$ & $0.158\pm0.011$ & $0.089\pm0.008$ \\
+$\delta J=0.8$ & $0.333\pm0.011$ & $0.161\pm0.008$ & $0.086\pm0.006$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $z_{\mathrm{c/h}}\le1.70$ at $h=0$; at $h=0.05$ one run, $\delta J=0.4$ and $L=128$, has $z_{\mathrm{c/h}}=3.25$. In all driven runs the entropy flow lies above the value of~\eqref{eq:bound_1d} at the measured $m$. At $h=0.05$ this flow includes the part at $\mathbf{k}=\mathbf{0}$.
+
+\emph{Square lattice at equilibrium} ($L=16,32,64$, $h=0.05$). The same ratio is $1.038\pm0.020$, $1.032\pm0.039$ and $0.992\pm0.052$ for $n=2$, and $1.126\pm0.021$, $1.099\pm0.037$ and $0.999\pm0.030$ for $n=3$, with $z_{\mathrm{c/h}}\le1.01$ throughout. For $n=3$ we used the full scalar product $\langle\mathbf{s}_i\cdot\mathbf{s}_j\rangle$ of neighbors in place of the two components that enter $K_\alpha$. This gives an upper bound for the stiffness as long as the omitted transverse correlation is positive, as it is here. At $L=64$ the time step causes a small spurious entropy flow of $-0.0033\pm0.0008$ for $n=2$ and $-0.0100\pm0.0008$ for $n=3$.
+
+\emph{Two layers of planar spins} ($L=16,32,64$, equilibration time $400$). With nonreciprocal coupling at $h=0$, the mean magnetization per layer is $0.6645$, $0.2351$ and $0.1025$, with $z_{\mathrm{c/h}}=0.99$, $2.48$ and $0.97$. In the one-way model, where layer $B$ drives layer $A$ with strength $\gamma$ and receives no force, equation~\eqref{eq:nrxy_enhance} with both couplings equal to $\gamma/2$ predicts a doubling of the long-wave fluctuations at $h=0$. We measured the layer average of $\sin\theta$ at $h=0.04$. Between $\gamma=0$ and $\gamma=2$ the susceptibility at the smallest wavevector rises from $2.38\pm0.09$ to $4.46\pm0.11$ at $L=32$, a factor of $1.87$, and from $3.34\pm0.15$ to $7.44\pm0.39$ at $L=64$, a factor of $2.23$. The comparison is with a linearized theory. The two starts agree within $z_{\mathrm{c/h}}\le1.89$ at $L=64$ for $\gamma\ne0.5$. At $L=32$ and $\gamma=0.5$ we found $z_{\mathrm{c/h}}=2.48$ and $3.04$.
+
+\emph{Two layers of spins with $n=3$} ($L=16,32,64$, equilibration time $250$, $h=0$). The two starts agree for $L=16$ and $32$, with $z_{\mathrm{c/h}}\le1.48$. For $L=64$ they do not, with $z_{\mathrm{c/h}}=7.79$ at $D=0.35$ and $5.56$ at $D=0.55$, so we leave these runs out. For $L=16$ and $32$, the bound~\eqref{eq:bound_2d} with $n=3$ exceeds the one with $n=2$ at the same $m$, $D$ and $C_F$ by factors between $6.4\cdot10^{18}$ and $8.1\cdot10^{66}$. The measured entropy flow is far above both.
+
+\begin{thebibliography}{50}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Hohenberg(1967)]{Hohenberg1967}
+P.~C. Hohenberg.
+\newblock Existence of long-range order in one and two dimensions.
+\newblock \emph{Physical Review}, 158\penalty0 (2):\penalty0 383--386, 1967.
+\newblock \doi{10.1103/PhysRev.158.383}.
+
+\bibitem[Mermin and Wagner(1966)]{MerminWagner1966}
+N.~D. Mermin and H.~Wagner.
+\newblock Absence of ferromagnetism or antiferromagnetism in one- or
+  two-dimensional isotropic {H}eisenberg models.
+\newblock \emph{Physical Review Letters}, 17\penalty0 (22):\penalty0
+  1133--1136, 1966.
+\newblock \doi{10.1103/PhysRevLett.17.1133}.
+
+\bibitem[Vicsek et~al.(1995)Vicsek, Czir{\'o}k, Ben-Jacob, Cohen, and
+  Shochet]{Vicsek1995}
+Tam{\'a}s Vicsek, Andr{\'a}s Czir{\'o}k, Eshel Ben-Jacob, Inon Cohen, and Ofer
+  Shochet.
+\newblock Novel type of phase transition in a system of self-driven particles.
+\newblock \emph{Physical Review Letters}, 75\penalty0 (6):\penalty0 1226--1229,
+  1995.
+\newblock \doi{10.1103/PhysRevLett.75.1226}.
+
+\bibitem[Toner and Tu(1995)]{TonerTu1995}
+John Toner and Yuhai Tu.
+\newblock Long-range order in a two-dimensional dynamical {$XY$} model: How
+  birds fly together.
+\newblock \emph{Physical Review Letters}, 75\penalty0 (23):\penalty0
+  4326--4329, 1995.
+\newblock \doi{10.1103/PhysRevLett.75.4326}.
+
+\bibitem[Toner and Tu(1998)]{TonerTu1998}
+John Toner and Yuhai Tu.
+\newblock Flocks, herds, and schools: A quantitative theory of flocking.
+\newblock \emph{Physical Review E}, 58\penalty0 (4):\penalty0 4828--4858, 1998.
+\newblock \doi{10.1103/PhysRevE.58.4828}.
+
+\bibitem[Mahault et~al.(2019)Mahault, Ginelli, and Chat{\'e}]{Mahault2019}
+Beno{\^\i}t Mahault, Francesco Ginelli, and Hugues Chat{\'e}.
+\newblock Quantitative assessment of the {T}oner and {T}u theory of polar flocks.
+\newblock \emph{Physical Review Letters}, 123\penalty0 (21):\penalty0 218001, 2019.
+\newblock \doi{10.1103/PhysRevLett.123.218001}.
+
+\bibitem[Nishiguchi(2023)]{Nishiguchi2023}
+Daiki Nishiguchi.
+\newblock Deciphering long-range order in active matter: {I}nsights from swimming bacteria in quasi-{2D} and electrokinetic {J}anus particles.
+\newblock \emph{Journal of the Physical Society of Japan}, 92\penalty0 (12):\penalty0 121007, 2023.
+\newblock \doi{10.7566/JPSJ.92.121007}. arXiv:2306.17689.
+
+\bibitem[Tasaki(2020)]{Tasaki2020}
+Hal Tasaki.
+\newblock {H}ohenberg-{M}ermin-{W}agner-type theorems for equilibrium models of
+  flocking.
+\newblock \emph{Physical Review Letters}, 125\penalty0 (22):\penalty0 220601,
+  2020.
+\newblock \doi{10.1103/PhysRevLett.125.220601}.
+
+\bibitem[Nakano et~al.(2021)Nakano, Minami, and Sasa]{NakanoMinamiSasa2021}
+Hiroyoshi Nakano, Yuki Minami, and Shin-ichi Sasa.
+\newblock Long-range phase order in two dimensions under shear flow.
+\newblock \emph{Physical Review Letters}, 126\penalty0 (16):\penalty0 160604, 2021.
+\newblock \doi{10.1103/PhysRevLett.126.160604}.
+
+\bibitem[Mart{\'\i}n-G{\'o}mez et~al.(2018)Mart{\'\i}n-G{\'o}mez, Levis, D{\'\i}az-Guilera, and Pagonabarraga]{MartinGomez2018}
+Aitor Mart{\'\i}n-G{\'o}mez, Demian Levis, Albert D{\'\i}az-Guilera, and Ignacio Pagonabarraga.
+\newblock Collective motion of active {B}rownian particles with polar alignment.
+\newblock \emph{Soft Matter}, 14\penalty0 (14):\penalty0 2610--2618, 2018.
+\newblock \doi{10.1039/C8SM00020D}.
+
+\bibitem[Ginelli(2016)]{Ginelli2016}
+Francesco Ginelli.
+\newblock The physics of the {V}icsek model.
+\newblock \emph{The European Physical Journal Special Topics}, 225:\penalty0 2099--2117, 2016.
+\newblock \doi{10.1140/epjst/e2016-60066-8}.
+
+\bibitem[Mermin(1967)]{Mermin1967}
+N.~D. Mermin.
+\newblock Absence of ordering in certain classical systems.
+\newblock \emph{Journal of Mathematical Physics}, 8\penalty0 (5):\penalty0 1061--1064, 1967.
+\newblock \doi{10.1063/1.1705316}.
+
+\bibitem[Dobrushin and Shlosman(1975)]{DobrushinShlosman1975}
+R.~L. Dobrushin and S.~B. Shlosman.
+\newblock Absence of breakdown of continuous symmetry in two-dimensional models of statistical physics.
+\newblock \emph{Communications in Mathematical Physics}, 42\penalty0 (1):\penalty0 31--40, 1975.
+\newblock \doi{10.1007/BF01609432}.
+
+\bibitem[Fr{\"o}hlich and Pfister(1981)]{FrohlichPfister1981}
+J{\"u}rg Fr{\"o}hlich and Charles Pfister.
+\newblock On the absence of spontaneous symmetry breaking and of crystalline ordering in two-dimensional systems.
+\newblock \emph{Communications in Mathematical Physics}, 81\penalty0 (2):\penalty0 277--298, 1981.
+\newblock \doi{10.1007/BF01208901}.
+
+\bibitem[McBryan and Spencer(1977)]{McBryanSpencer1977}
+Oliver~A. McBryan and Thomas Spencer.
+\newblock On the decay of correlations in {$SO(n)$}-symmetric ferromagnets.
+\newblock \emph{Communications in Mathematical Physics}, 53\penalty0 (3):\penalty0 299--302, 1977.
+\newblock \doi{10.1007/BF01609854}.
+
+\bibitem[Kosterlitz and Thouless(1973)]{KosterlitzThouless1973}
+J.~M. Kosterlitz and D.~J. Thouless.
+\newblock Ordering, metastability and phase transitions in two-dimensional
+  systems.
+\newblock \emph{Journal of Physics C: Solid State Physics}, 6\penalty0
+  (7):\penalty0 1181--1203, 1973.
+\newblock \doi{10.1088/0022-3719/6/7/010}.
+
+\bibitem[Fr{\"o}hlich and Spencer(1981)]{FrohlichSpencer1981}
+J{\"u}rg Fr{\"o}hlich and Thomas Spencer.
+\newblock The {K}osterlitz-{T}houless transition in two-dimensional {A}belian
+  spin systems and the {C}oulomb gas.
+\newblock \emph{Communications in Mathematical Physics}, 81\penalty0
+  (4):\penalty0 527--602, 1981.
+\newblock \doi{10.1007/BF01208273}.
+
+\bibitem[Zhu and Wang(2026)]{ZhuWang2026}
+Ruijian Zhu and Yanting Wang.
+\newblock Two-dimensional phase transitions in classical systems: 60 years
+  after the {H}ohenberg-{M}ermin-{W}agner theorem.
+\newblock \emph{Chinese Physics B}, 35\penalty0 (9):\penalty0 096401, 2026.
+\newblock \doi{10.1088/1674-1056/ae7ff9}.
+
+\bibitem[Bruno(2001)]{Bruno2001}
+P.~Bruno.
+\newblock Absence of spontaneous magnetic order at nonzero temperature in one-
+  and two-dimensional {H}eisenberg and {$XY$} systems with long-range
+  interactions.
+\newblock \emph{Physical Review Letters}, 87\penalty0 (13):\penalty0 137203,
+  2001.
+\newblock \doi{10.1103/PhysRevLett.87.137203}.
+
+\bibitem[Feistl et~al.(2026)Feistl, Schraven, and Warzel]{Feistl2026}
+Timo Feistl, Severin Schraven, and Simone Warzel.
+\newblock {M}ermin-{W}agner theorems for quantum systems with multipole
+  symmetries.
+\newblock arXiv:2601.23078, 2026.
+
+\bibitem[Bassler and R{\'a}cz(1995)]{BasslerRacz1995}
+Kevin~E. Bassler and Zolt{\'a}n R{\'a}cz.
+\newblock Existence of long-range order in the steady state of a two-dimensional, two-temperature {$XY$} model.
+\newblock \emph{Physical Review E}, 52\penalty0 (1):\penalty0 R9--R12, 1995.
+\newblock \doi{10.1103/PhysRevE.52.R9}.
+
+\bibitem[Galliano et~al.(2023)Galliano, Cates, and Berthier]{Galliano2023}
+Leonardo Galliano, Michael~E. Cates, and Ludovic Berthier.
+\newblock Two-dimensional crystals far from equilibrium.
+\newblock \emph{Physical Review Letters}, 131\penalty0 (4):\penalty0 047101,
+  2023.
+\newblock \doi{10.1103/PhysRevLett.131.047101}.
+
+\bibitem[Pisegna et~al.(2024)Pisegna, Saha, and Golestanian]{Pisegna2024}
+Giulia Pisegna, Suropriya Saha, and Ramin Golestanian.
+\newblock Emergent polar order in nonpolar mixtures with nonreciprocal
+  interactions.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 121\penalty0
+  (51):\penalty0 e2407705121, 2024.
+\newblock \doi{10.1073/pnas.2407705121}.
+
+\bibitem[Fruchart et~al.(2021)Fruchart, Hanai, Littlewood, and
+  Vitelli]{Fruchart2021}
+Michel Fruchart, Ryo Hanai, Peter~B. Littlewood, and Vincenzo Vitelli.
+\newblock Non-reciprocal phase transitions.
+\newblock \emph{Nature}, 592\penalty0 (7854):\penalty0 363--369, 2021.
+\newblock \doi{10.1038/s41586-021-03375-9}.
+
+\bibitem[Avni et~al.(2025)Avni, Fruchart, Martin, Seara, and Vitelli]{Avni2025}
+Yael Avni, Michel Fruchart, David Martin, Daniel Seara, and Vincenzo Vitelli.
+\newblock Nonreciprocal {I}sing model.
+\newblock \emph{Physical Review Letters}, 134\penalty0 (11):\penalty0 117103,
+  2025.
+\newblock \doi{10.1103/PhysRevLett.134.117103}.
+
+\bibitem[Ikeda(2023)]{Ikeda2023}
+Harukuni Ikeda.
+\newblock Correlated noise and critical dimensions.
+\newblock \emph{Physical Review E}, 108\penalty0 (6):\penalty0 064119, 2023.
+\newblock \doi{10.1103/PhysRevE.108.064119}.
+
+\bibitem[Maire and Kuroda(2026)]{MaireKuroda2026}
+Rapha{\"e}l Maire and Yuta Kuroda.
+\newblock (quasi-)long-range order in a nonequilibrium {$XY$} model with
+  conserved noise.
+\newblock arXiv:2612.24064, 2026.
+
+\bibitem[Diessel et~al.(2025)Diessel, Kim, and Altman]{Diessel2025}
+Oriana~K. Diessel, Jaewon Kim, and Ehud Altman.
+\newblock Stabilization of long-range order in low-dimensional nonequilibrium
+  {$O(N)$} models.
+\newblock arXiv:2507.01959, 2025.
+
+\bibitem[Altman et~al.(2015)Altman, Sieberer, Chen, Diehl, and
+  Toner]{Altman2015}
+Ehud Altman, Lukas~M. Sieberer, Leiming Chen, Sebastian Diehl, and John Toner.
+\newblock Two-dimensional superfluidity of exciton polaritons requires strong
+  anisotropy.
+\newblock \emph{Physical Review X}, 5\penalty0 (1):\penalty0 011017, 2015.
+\newblock \doi{10.1103/PhysRevX.5.011017}.
+
+\bibitem[Besse et~al.(2022)Besse, Chat{\'e}, and Solon]{BesseChateSolon2022}
+Marc Besse, Hugues Chat{\'e}, and Alexandre Solon.
+\newblock Metastability of constant-density flocks.
+\newblock \emph{Physical Review Letters}, 129\penalty0 (26):\penalty0 268003, 2022.
+\newblock \doi{10.1103/PhysRevLett.129.268003}.
+
+\bibitem[Dadhichi et~al.(2020)Dadhichi, Kethapelli, Chajwa, Ramaswamy, and Maitra]{Dadhichi2020}
+Lokrshi~Prawar Dadhichi, Jitendra Kethapelli, Rahul Chajwa, Sriram Ramaswamy, and Ananyo Maitra.
+\newblock Nonmutual torques and the unimportance of motility for long-range order in two-dimensional flocks.
+\newblock \emph{Physical Review E}, 101\penalty0 (5):\penalty0 052601, 2020.
+\newblock \doi{10.1103/PhysRevE.101.052601}.
+
+\bibitem[Loos et~al.(2023)Loos, Klapp, and Martynec]{LoosKlappMartynec2023}
+Sarah A.~M. Loos, Sabine H.~L. Klapp, and Thomas Martynec.
+\newblock Long-range order and directional defect propagation in the
+  nonreciprocal {$XY$} model with vision cone interactions.
+\newblock \emph{Physical Review Letters}, 130\penalty0 (19):\penalty0 198301,
+  2023.
+\newblock \doi{10.1103/PhysRevLett.130.198301}.
+
+\bibitem[Bandini et~al.(2024)Bandini, Venturelli, Loos, Jelic, and
+  Gambassi]{Bandini2024}
+Gabriele Bandini, Davide Venturelli, Sarah A.~M. Loos, Asja Jelic, and Andrea
+  Gambassi.
+\newblock The {$XY$} model with vision cone: non-reciprocal vs.\ reciprocal
+  interactions.
+\newblock \emph{Journal of Statistical Mechanics: Theory and Experiment}, 2025\penalty0 (5):\penalty0 053205, 2025.
+\newblock \doi{10.1088/1742-5468/adc243}.
+
+\bibitem[Dopierala et~al.(2025)Dopierala, Chat{\'e}, Shi, and
+  Solon]{Dopierala2025}
+Dawid Dopierala, Hugues Chat{\'e}, Xia-qing Shi, and Alexandre Solon.
+\newblock Inescapable anisotropy of non-reciprocal {$XY$} models.
+\newblock \emph{Physical Review Letters}, 135\penalty0 (8):\penalty0 088302, 2025.
+\newblock \doi{10.1103/r3dx-7lrd}.
+
+\bibitem[Borthne et~al.(2020)Borthne, Fodor, and Cates]{Borthne2020}
+{\O}yvind~L. Borthne, {\'E}tienne Fodor, and Michael~E. Cates.
+\newblock Time-reversal symmetry violations and entropy production in field
+  theories of polar active matter.
+\newblock \emph{New Journal of Physics}, 22\penalty0 (12):\penalty0 123012,
+  2020.
+\newblock \doi{10.1088/1367-2630/abcd66}.
+
+\bibitem[Yu and Tu(2022)]{YuTu2022}
+Qiwei Yu and Yuhai Tu.
+\newblock Energy cost for flocking of active spins: The cusped dissipation maximum at the flocking transition.
+\newblock \emph{Physical Review Letters}, 129\penalty0 (27):\penalty0 278001, 2022.
+\newblock \doi{10.1103/PhysRevLett.129.278001}.
+
+\bibitem[Agranov et~al.(2025)Agranov, Jack, Cates, and Fodor]{Agranov2025}
+Tal Agranov, Robert~L. Jack, Michael~E. Cates, and {\'E}tienne Fodor.
+\newblock Entropy production rate in thermodynamically consistent flocks.
+\newblock \emph{New Journal of Physics}, 27\penalty0 (10):\penalty0 104602, 2025.
+\newblock \doi{10.1088/1367-2630/ae0c2e}.
+
+\bibitem[Loos and Klapp(2020)]{LoosKlapp2020}
+Sarah A.~M. Loos and Sabine H.~L. Klapp.
+\newblock Irreversibility, heat and information flows induced by non-reciprocal
+  interactions.
+\newblock \emph{New Journal of Physics}, 22\penalty0 (12):\penalty0 123051,
+  2020.
+\newblock \doi{10.1088/1367-2630/abcc1e}.
+
+\bibitem[Barato and Seifert(2015)]{BaratoSeifert2015}
+Andre~C. Barato and Udo Seifert.
+\newblock Thermodynamic uncertainty relation for biomolecular processes.
+\newblock \emph{Physical Review Letters}, 114\penalty0 (15):\penalty0 158101, 2015.
+\newblock \doi{10.1103/PhysRevLett.114.158101}.
+
+\bibitem[Gingrich et~al.(2016)Gingrich, Horowitz, Perunov, and England]{Gingrich2016}
+Todd~R. Gingrich, Jordan~M. Horowitz, Nikolay Perunov, and Jeremy~L. England.
+\newblock Dissipation bounds all steady-state current fluctuations.
+\newblock \emph{Physical Review Letters}, 116\penalty0 (12):\penalty0 120601, 2016.
+\newblock \doi{10.1103/PhysRevLett.116.120601}.
+
+\bibitem[Dechant and Sasa(2018)]{DechantSasa2018}
+Andreas Dechant and Shin-ichi Sasa.
+\newblock Current fluctuations and transport efficiency for general {L}angevin
+  systems.
+\newblock \emph{Journal of Statistical Mechanics: Theory and Experiment},
+  2018\penalty0 (6):\penalty0 063209, 2018.
+\newblock \doi{10.1088/1742-5468/aac91a}.
+
+\bibitem[Dechant and Sasa(2020)]{DechantSasa2020}
+Andreas Dechant and Shin-ichi Sasa.
+\newblock Fluctuation--response inequality out of equilibrium.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 117\penalty0
+  (12):\penalty0 6430--6436, 2020.
+\newblock \doi{10.1073/pnas.1918386117}.
+
+\bibitem[Ito and Dechant(2020)]{ItoDechant2020}
+Sosuke Ito and Andreas Dechant.
+\newblock Stochastic time evolution, information geometry, and the
+  {C}ram{\'e}r-{R}ao bound.
+\newblock \emph{Physical Review X}, 10\penalty0 (2):\penalty0 021056, 2020.
+\newblock \doi{10.1103/PhysRevX.10.021056}.
+
+\bibitem[Dechant et~al.(2022)Dechant, Sasa, and Ito]{DechantSasaIto2022}
+Andreas Dechant, Shin-ichi Sasa, and Sosuke Ito.
+\newblock Geometric decomposition of entropy production in out-of-equilibrium
+  systems.
+\newblock \emph{Physical Review Research}, 4\penalty0 (1):\penalty0 L012034,
+  2022.
+\newblock \doi{10.1103/PhysRevResearch.4.L012034}.
+
+\bibitem[Horowitz and Esposito(2014)]{HorowitzEsposito2014}
+Jordan~M. Horowitz and Massimiliano Esposito.
+\newblock Thermodynamics with continuous information flow.
+\newblock \emph{Physical Review X}, 4\penalty0 (3):\penalty0 031015, 2014.
+\newblock \doi{10.1103/PhysRevX.4.031015}.
+
+\bibitem[Matsumoto et~al.(2025)Matsumoto, Sasa, and
+  Dechant]{MatsumotoSasaDechant2025}
+Kenshin Matsumoto, Shin-ichi Sasa, and Andreas Dechant.
+\newblock Learning rate matrix and information-thermodynamic trade-off
+  relation.
+\newblock \emph{Journal of Statistical Mechanics: Theory and Experiment}, 2025\penalty0 (9):\penalty0 093202, 2025.
+\newblock \doi{10.1088/1742-5468/adf4be}.
+
+\bibitem[Seifert(2012)]{Seifert2012}
+Udo Seifert.
+\newblock Stochastic thermodynamics, fluctuation theorems and molecular
+  machines.
+\newblock \emph{Reports on Progress in Physics}, 75\penalty0 (12):\penalty0
+  126001, 2012.
+\newblock \doi{10.1088/0034-4885/75/12/126001}.
+
+\bibitem[Da~Costa and Pavliotis(2023)]{DaCostaPavliotis2022}
+Lancelot Da~Costa and Grigorios~A. Pavliotis.
+\newblock The entropy production of stationary diffusions.
+\newblock \emph{Journal of Physics A: Mathematical and Theoretical}, 56\penalty0 (36):\penalty0 365001, 2023.
+\newblock \doi{10.1088/1751-8121/acdf98}.
+
+\bibitem[Grinstein et~al.(1993)Grinstein, Mukamel, Seidin, and Bennett]{Grinstein1993}
+G.~Grinstein, David Mukamel, R.~Seidin, and Charles~H. Bennett.
+\newblock Temporally periodic phases and kinetic roughening.
+\newblock \emph{Physical Review Letters}, 70\penalty0 (23):\penalty0 3607--3610, 1993.
+\newblock \doi{10.1103/PhysRevLett.70.3607}.
+
+\bibitem[Matheron and de~Marsily(1980)]{MatheronDeMarsily1980}
+G.~Matheron and G.~de~Marsily.
+\newblock Is transport in porous media always diffusive? {A} counterexample.
+\newblock \emph{Water Resources Research}, 16\penalty0 (5):\penalty0 901--917, 1980.
+\newblock \doi{10.1029/WR016i005p00901}.
+
+\end{thebibliography}
+
+\end{document}

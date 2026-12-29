@@ -1,24 +1,43 @@
-# 2D Flocks and Spins Beat Mermin-Wagner (1966) Only Above an Exact Dissipation Floor
+# 2D Flocks and Spins Must Dissipate Above an Explicit Floor to Beat Mermin-Wagner (1966)
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v2` (2026-12-23)  
+**Version:** `v3` (2026-12-29)  
 **Permanent record:** https://mathpreprints.org/DNNXO.LOMKB  
-**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25555098  
-**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25465772
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25770566  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25465772  
+**Hexagon Math:** https://hexagonmath.org/2612.06463
 
 ## Abstract
 
-The Hohenberg-Mermin-Wagner (HMW) theorem forbids spontaneous breaking of continuous symmetries in one- and two-dimensional short-range systems at thermal equilibrium, yet active flocks, nonreciprocal spin mixtures, and driven-dissipative systems exhibit apparent long-range orientational or phase order in two dimensions. Because equilibrium proofs rely on the Boltzmann-Gibbs measure, no exact nonperturbative theorem has previously established the minimum thermodynamic dissipation required to sustain low-dimensional continuous long-range order. Here we prove a model-independent nonequilibrium Mermin-Wagner theorem directly from the stationary Fokker-Planck equation for finite-dimensional short-range and power-law stochastic O(n) (n >= 2) lattice spin systems and off-lattice active aligning particle fluids, without assuming detailed balance, reciprocity, or linear response. Combining the exact score-drift-current identity with Fourier Cramer-Rao susceptibility bounds, an exact O(n) Killing-field current-norm identity, and an elementary pointwise quadratic water-filling inequality, we establish five main results. First, for any fixed-M-layer two-dimensional short-range O(n) lattice sustaining spontaneous magnetization m in (0,1) under isotropic white noise D and uniform quadratic force stiffness C_F, the mean-subtracted orientational entropy production rate per spin sigma_fluct satisfies the exact closed-form exponential lower bound sigma_fluct >= [(n-1) C_F Lambda^4 / (2 pi M)] [exp(8 pi M C_F (1-m^2)/((n-1) D m^2)) - 1]^{-1} (asymptotically amplified by the square-lattice Watson constant 1024/pi^4 approx 10.5124 on Z^2 under nearest-neighbor dispersion), alongside an unconditional finite-cutoff algebraic lower bound in d=1 scaling as (D^3/C_F^2)[(1-m^2)/((n-1)m^2) + D/(pi M C_F Lambda)]^{-3}, power-law 1/r^nu bounds (including marginal nu=d+2 logarithmic cases), an unweighted orientational dissipation bound sigma_s for hard-core off-lattice fluids, and a density-weighted orientational dissipation bound sigma_{s, w_Lambda} for soft-core fluids, recovering the equilibrium HMW no-go continuously as dissipation vanishes. Second, on any fixed-multiplicity d <= 2 lattice with uniform quadratic stiffness and isotropic white noise D > 0, a uniform current-spectrum bound S_{v,alpha}(k) <= C_v |k|^2 forbids spontaneous order (limsup_{h->0+} limsup_{N->infty} |m_{N,h}| = 0) even at arbitrarily large dissipation. Third, on any single-layer (M=1) autonomous fixed O(2) lattice (and across any complete layer-resolved basis for M >= 1), the mode-resolved stabilization power obeys an exact zero-sum balance sum_k P(k) = 0, whereas in coupled off-lattice fluids its real-space counterpart equals the positional mutual-information flow rate I_dot_{r->theta}. Fourth, a constructive two-mode linear nonreciprocal Gaussian model attains our per-mode quadratic bound asymptotically within an exact factor of 4 as R = a chi / D -> 0+ (ratio (1-R)/4), while aligned two-layer upper-triangular NRXY dynamics enhance infrared Goldstone fluctuations. Fifth, we benchmark the three-spin nonreciprocal Fokker-Planck PDE (N_g = 31, relative equilibrium Gibbs density error 3.5e-14, cross-checked by a sixth-order 18^3 finite-difference sparse LU solver) and complement the proofs with double-precision GPU Langevin simulations across 1D/2D O(2) and O(3) lattices, conserved-torque versus conserved-noise dynamics, and field-pinned (h > 0) active repulsive flocks.
+Hohenberg, Mermin and Wagner proved that a one- or two-dimensional system with short-range interactions cannot break a continuous internal symmetry in thermal equilibrium at positive temperature. Flocks and other driven systems seem to escape, and how far from equilibrium they must be to do so was open. We prove that the escape has a price. Under Langevin dynamics with independent white noise and smooth short-range forces that respect rotations of the spins, O(n) spins with n >= 2 on a lattice and aligning particles with a hard core can order in these dimensions only if they produce entropy above an explicit positive rate, set by the degree of order, the noise, the stiffness of the forces and the packing. For particles in the plane that may overlap, a similar bound holds with a density weight, as long as the local density stays bounded on average. We assume neither detailed balance nor reciprocal forces. Dissipation alone is not enough: if the spectrum of the transverse probability current on a lattice vanishes at least quadratically at long wavelengths, uniformly in the system size and the aligning field, then no amount of dissipation produces order.
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/v2/lean (the 43 main statements checked with lake comparator using nanoda 0.4.32; Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-23-000090&version=1). 86 statements, covering Lemma 3.2, Theorems 3.1, 3.3, 3.5, 3.6, and 3.7, and Corollary 3.4, are proved under their stated hypotheses using only Lean's three standard axioms. No result from the literature is assumed. Two steps of the paper, the uniform packing bound in Theorem 3.3(4) and the first equality in (26), enter some statements as hypotheses and are proved in others. The theorems are about probability densities and their currents: the stochastic differential equations themselves are not formalized, and the Stratonovich average in Theorem 3.6(2) is written through the current, with a constant matrix D_r. Also not formalized are the inequality σ_tot ≥ σ_s, three sufficient conditions named as examples (a summable spatial second moment and a bounded local pair density in Theorem 3.3(4), summable bond-current correlations in Theorem 3.5), and the numerical results of Sections 4 and 5.
+Lean 4 source: https://github.com/david44hello/paper_nonequilibrium-mermin-wagner-dissipation-floor/tree/main/lean (the 43 main statements checked with lake comparator using nanoda 0.4.32; Palomar entry: [PALOMAR-2026-12-23-000090](https://palomar-registry.org/entry?id=PALOMAR-2026-12-23-000090&version=1)). 86 statements, covering Lemma 3.2, Theorems 3.1, 3.3, 3.5, 3.6, and 3.7, and Corollary 3.4, are proved under their stated hypotheses using only Lean's three standard axioms. No result from the literature is assumed. Two steps of the paper, the uniform packing bound in Theorem 3.3(4) and the first equality in (26), enter some statements as hypotheses and are proved in others. The theorems are about probability densities and their currents: the stochastic differential equations themselves are not formalized, and the Stratonovich average in Theorem 3.6(2) is written through the current, with a constant matrix D_r. Also not formalized are the inequality σ_tot ≥ σ_s, three sufficient conditions named as examples (a summable spatial second moment and a bounded local pair density in Theorem 3.3(4), summable bond-current correlations in Theorem 3.5), and the numerical results of Sections 4 and 5.
+
+**Version 3 of the paper and the Lean formalization.** The numbers of the theorems in Section 3 are the same in all versions, and their statements have the same content. Version 3 moves some parts to other places:
+
+- The bounds for power-law interactions in Theorem 3.3(3) are stated in full in Appendix B.
+- The conditions of Theorem 3.6(2), on integrability and on the hard core, stand in Appendix A.4. They are the conditions that Lean uses.
+- The exchange example of Theorem 3.1(3), with side length 2 included, stands in Appendix A.1.
+- The remarks on when the hypotheses of Theorem 3.3 hold stand in Appendix B.
+
+**What version 3 adds is not formalized in `lean/`:**
+
+- Theorem 1.1 (planar spins on the square lattice) and Theorem 1.2 (flocks with a hard core). They are special cases of Theorem 3.3, parts (1) and (4). The short steps from the general theorem to these cases are proved in the paper and not in Lean: the bound on the stiffness, the count of neighbors, and, for Theorem 1.1, the existence of the stationary density.
+- The statement after Theorem 3.7 that more hidden variables do not lower the current. Lean proves the minimum for two modes.
+- The condition on the mean density that implies the hypotheses of Theorem 3.3(4) for particles that may overlap.
+- The linear theory of rows at random speeds in Section 6 and Appendix C, and all numerical results.
+
+Theorem numbers as in version 3 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_nonequilibrium-mermin-wagner-dissipation-floor/
 
 ## Contents
 
-- `paper/nonequilibrium_mermin_wagner_dissipation_floor_v2.pdf`: the paper (v2, 24 pages).
-- `paper/nonequilibrium_mermin_wagner_dissipation_floor_v2.tex`: its LaTeX source.
-- `paper/figures/fig1_bounds_and_saturation.pdf, paper/figures/fig2_conserved_current_vs_noise.pdf, paper/figures/fig3_2d_flocking_bogoliubov_infoflow.pdf, paper/figures/fig4_nrxy_chasing_and_1d_o3.pdf`: the figures.
+- `paper/nonequilibrium_mermin_wagner_dissipation_floor_v3.pdf`: the paper (v3, 31 pages).
+- `paper/nonequilibrium_mermin_wagner_dissipation_floor_v3.tex`: its LaTeX source.
+- `paper/fig_order_against_dissipation.pdf, paper/fig_spectrum_against_dissipation.pdf, paper/fig_idea.pdf, paper/fig1_bounds_and_saturation.pdf, paper/fig2_conserved_current_vs_noise.pdf, paper/fig3_2d_flocking_bogoliubov_infoflow.pdf, paper/fig4_nrxy_chasing_and_1d_o3.pdf`: the figures.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 
@@ -27,7 +46,7 @@ Earlier versions remain available at their tags.
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
-- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now, Apache License, Version 2.0.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. Apache License, Version 2.0.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
